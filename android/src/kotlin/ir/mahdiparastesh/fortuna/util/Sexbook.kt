@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.core.net.toUri
 import ir.mahdiparastesh.fortuna.Fortuna
+import ir.mahdiparastesh.fortuna.sect.Grid
 import ir.mahdiparastesh.fortuna.util.AndroidUtils.iterate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
