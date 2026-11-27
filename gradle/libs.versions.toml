@@ -1,9 +1,9 @@
 [versions]
 #noinspection AndroidGradlePluginVersion
-agp = "8.13.2"
-kotlin = "2.4.20"
+agp = "8.13.2"  # supported as far as Gradle 9.5.1
+kotlin = "2.4.21"
 activityKtx = "1.13.0"
-constraintLayout = "2.2.1"
+constraintLayout = "2.2.2"
 #noinspection GradleDependency
 coreKtx = "1.17.0"
 drawerLayout = "1.2.0"
