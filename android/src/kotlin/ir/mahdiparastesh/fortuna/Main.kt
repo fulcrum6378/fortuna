@@ -468,7 +468,7 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
                                 c, packageName, exported
                             )
                         )
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
                     }.also { startActivity(it) }
                 }
             }

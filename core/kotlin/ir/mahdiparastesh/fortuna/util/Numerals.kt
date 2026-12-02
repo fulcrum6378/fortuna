@@ -120,7 +120,7 @@ class RomanNumeral : AtticBasedNumeral(false) {
  *
  * @see <a href="https://en.wikipedia.org/wiki/Gematria">Gematria - Wikipedia</a>
  */
-abstract class GematriaLikeNumeral() : Numeral() {
+abstract class GematriaLikeNumeral : Numeral() {
     override fun convert(num: Int) {
         val n: String = num.toString()
         val ln = n.length
@@ -137,7 +137,7 @@ abstract class GematriaLikeNumeral() : Numeral() {
  * @see <a href="https://symbl.cc/en/unicode/blocks/egyptian-hieroglyphs/">
  *     Egyptian Hieroglyphs - SYMBL</a>
  */
-@Suppress("unused")
+@Suppress("SpellCheckingInspection", "unused")
 class HieroglyphNumeral : GematriaLikeNumeral() {
     override val chars = arrayOf(
         // 1..9
@@ -166,7 +166,7 @@ class HieroglyphNumeral : GematriaLikeNumeral() {
 }
 
 /**
- * Number support range: 1 .. 199 (because of limited unicode support)
+ * Number support range: 1 .. 199 (because of limited Unicode support)
  *
  * @see <a href="https://en.wikipedia.org/wiki/Brahmi_numerals">Brahmi numerals - Wikipedia</a>
  * @see <a href="https://symbl.cc/en/unicode/blocks/brahmi/">Brahmi - SYMBL</a>
@@ -179,7 +179,7 @@ class BrahmiNumeral : GematriaLikeNumeral() {
         // 10..90
         "\uD804\uDC5B", "\uD804\uDC5C", "\uD804\uDC5D", "\uD804\uDC5E", "\uD804\uDC5F",
         "\uD804\uDC60", "\uD804\uDC61", "\uD804\uDC62", "\uD804\uDC63",
-        // 100 (the rest are not available in unicode!)
+        // 100 (the rest are not available in Unicode!)
         "\uD804\uDC64"
         // except 1,000: "\uD804\uDC65" which is useless without the previous chars!
     )
@@ -188,16 +188,16 @@ class BrahmiNumeral : GematriaLikeNumeral() {
 
 /**
  * The desired cuneiform characters specified in the main Wikipedia page are scattered across
- * multiple unicode regions!
+ * multiple Unicode regions!
  *
  * IMPORTANT NOTE: I replaced the actual `20` character with double `10` characters;
  * because the actual character is not supported by many devices (neither my laptop nor my phone)!
  * REPLACE IT with the actual character in the FUTURE.....
  *
  * I also replaced the `2` character with double `1` characters; because there is no `2` character
- * in the DISH group of the unicode. Nonetheless there is another group called "GESH2" which contain
- * the both characters `1` and `2` in a sequential order, but they look nothing like the picture
- * in Wikipedia. The `2` character in GESH2 was `\uD809\uDC16`.
+ * in the DISH group of the Unicode. Nonetheless, there is another group called "GESH2" which
+ * contain the both characters `1` and `2` in a sequential order, but they look nothing like the
+ * picture in Wikipedia. The `2` character in GESH2 was `\uD809\uDC16`.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Babylonian_cuneiform_numerals">
  *     Babylonian cuneiform numerals - Wikipedia</a>
@@ -365,7 +365,7 @@ class KharosthiNumeral : Numeral() {
 
 
 /*
- * Numerals to add in the future when the newer unicode versions are applied:
+ * Numerals to add in the future when the newer Unicode versions are applied:
  * - Chinese Rod Numerals (so interesting!): https://en.wikipedia.org/wiki/Counting_rods
  * - Maya Numerals: https://en.wikipedia.org/wiki/Maya_numerals
  */

@@ -316,7 +316,9 @@ class Server : Service() {
                 val month = session.parameters!!["month"]!![0].toInt()
                 val day = session.parameters!!["day"]!![0].toInt()
 
-                val date = c.chronology.date(year, month, if (day > 0) day else 1)
+                val date = c.chronology.date(
+                    year, month, if (day > 0) day else 1
+                )
                 val lunaKey = date.toKey()
                 val luna = if (lunaKey in c.vita) c.vita[lunaKey] else null
 
@@ -348,7 +350,9 @@ class Server : Service() {
                     .let { if (it == "null") null else it }
 
                 // find Luna
-                val date = c.chronology.date(year, month, if (day > 0) day else 1)
+                val date = c.chronology.date(
+                    year, month, if (day > 0) day else 1
+                )
                 val len = date.lengthOfMonth()
                 val lunaKey = date.toKey()
                 if (lunaKey !in c.vita) c.vita[lunaKey] =
@@ -376,7 +380,9 @@ class Server : Service() {
                 val month = session.parameters!!["month"]!![0].toInt()
                 val day = session.parameters!!["day"]!![0].toInt()
 
-                val date = c.chronology.date(year, month, if (day > 0) day else 1)
+                val date = c.chronology.date(
+                    year, month, if (day > 0) day else 1
+                )
                 val lunaKey = date.toKey()
                 val luna = if (lunaKey in c.vita) c.vita[lunaKey] else null
 

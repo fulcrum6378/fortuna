@@ -182,15 +182,13 @@ class SearchAdapter(
                 }
 
                 // then search the Vita
-                for (luna in vita.entries) {
+                for ((key, value) in vita) {
                     onEachDay(
-                        luna.key, (-1).toByte(), luna.value.emoji,
-                        luna.value.verbum
+                        key, (-1).toByte(), value.emoji, value.verbum
                     )
-                    for (d in luna.value.verba.indices.reversed())
+                    for (d in value.verba.indices.reversed())
                         onEachDay(
-                            luna.key, d.toByte(), luna.value.emojis[d],
-                            luna.value.verba[d]
+                            key, d.toByte(), value.emojis[d], value.verba[d]
                         )
                 }
 

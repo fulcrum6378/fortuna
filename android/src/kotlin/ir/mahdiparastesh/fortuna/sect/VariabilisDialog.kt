@@ -12,7 +12,6 @@ import android.text.InputFilter
 import android.text.Spanned
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -48,7 +47,9 @@ class VariabilisDialog : BaseDialogue() {
     private var i: Int = 0
     private val date: ChronoLocalDate by lazy {
         val spl = lunaKey.split(".")
-        c.c.chronology.date(spl[0].toInt(), spl[1].toInt(), if (i != -1) i + 1 else 1)
+        c.c.chronology.date(
+            spl[0].toInt(), spl[1].toInt(), if (i != -1) i + 1 else 1
+        )
     }
     private val luna: Luna by lazy { c.c.vita[lunaKey] }
     private val b: VariabilisDialogBinding by lazy { VariabilisDialogBinding.inflate(c.layoutInflater) }
@@ -247,14 +248,13 @@ class VariabilisDialog : BaseDialogue() {
         val birthdays = c.m.sexbook.value?.birthdayCrushes
             ?.filter { x ->
                 (x.birthYear == null || x.birthYear!! <= yr) && x.birthMonth == mo &&
-                        (if (!lunar) x.birthDay == da else true)
+                        (lunar || x.birthDay == da)
             }
             ?.sortedBy { it.birthTime }
             ?.sortedBy { it.birthDay }
         val firstDates = c.m.sexbook.value?.firstMetCrushes
             ?.filter { x ->
-                x.firstMetYear == yr && x.firstMetMonth == mo &&
-                        (if (!lunar) x.firstMetDay == da else true)
+                x.firstMetYear == yr && x.firstMetMonth == mo && (lunar || x.firstMetDay == da)
             }
             ?.sortedBy { it.firstMetTime }
             ?.sortedBy { it.firstMetDay }
@@ -320,9 +320,9 @@ class VariabilisDialog : BaseDialogue() {
         val sb = StringBuilder()
         if (text.isNotEmpty()) sb.append("\n")
         val defaultPlace = c.m.sexbook.value?.defaultPlace
-        for (x in sex) {
+        for ((_, _, _, _, hour, minute, second, key, type, place, desc, accurate) in sex) {
             sb.append(
-                when (x.type) {
+                when (type) {
                     0.toByte() -> "Had a wet dream"
                     1.toByte() -> "Masturbated"
                     2.toByte() -> "Had oral sex"
@@ -331,12 +331,12 @@ class VariabilisDialog : BaseDialogue() {
                     else -> continue
                 }
             )
-            if (!x.key.isNullOrBlank()) sb.append(" with ${x.key}")
-            if (x.accurate) sb.append(" at ${z(x.hour)}:${z(x.minute)}:${z(x.second)}")
-            else sb.append(" at ~${z(x.hour)}:${z(x.minute)}")
-            if (defaultPlace != x.place && x.place?.isNotBlank() == true) sb.append(" in ${x.place}")
-            if (x.desc.isNullOrBlank()) sb.append(".\n")
-            else sb.append(": ${x.desc}\n")
+            if (!key.isNullOrBlank()) sb.append(" with $key")
+            if (accurate) sb.append(" at ${z(hour)}:${z(minute)}:${z(second)}")
+            else sb.append(" at ~${z(hour)}:${z(minute)}")
+            if (defaultPlace != place && place?.isNotBlank() == true) sb.append(" in $place")
+            if (desc.isNullOrBlank()) sb.append(".\n")
+            else sb.append(": $desc\n")
         }
         sb.deleteCharAt(sb.length - 1)
         text = text.toString() + sb.toString()

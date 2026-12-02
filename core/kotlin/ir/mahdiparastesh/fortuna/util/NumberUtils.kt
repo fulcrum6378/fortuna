@@ -64,8 +64,8 @@ object NumberUtils {
         if (f != null) {
             ret.append(".")
             var right = 0
-            for (ff in 0 until f.length) {
-                ret.append(f[ff])
+            for ((ff, element) in f.withIndex()) {
+                ret.append(element)
                 right++
                 if (fractionLimit in 1 downTo right) break
                 if (right % 3 == 0 && ff != 0 && ff < f.length - 1) ret.append(",")
