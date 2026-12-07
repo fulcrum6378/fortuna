@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import ir.mahdiparastesh.chrono.IranianChronology
 import ir.mahdiparastesh.fortuna.base.FortunaContext
+import ir.mahdiparastesh.fortuna.ctrl.Database
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import java.io.File
 import java.time.chrono.ChronoLocalDate
@@ -36,6 +37,7 @@ class Fortuna : Application(), FortunaContext {
     override fun onCreate() {
         super<Application>.onCreate()
         super<FortunaContext>.onCreate()
+        Database(this).insertAll()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
