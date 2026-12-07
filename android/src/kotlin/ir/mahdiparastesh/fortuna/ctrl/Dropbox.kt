@@ -1,4 +1,4 @@
-package ir.mahdiparastesh.fortuna.util
+package ir.mahdiparastesh.fortuna.ctrl
 
 import android.app.Activity
 import androidx.core.content.edit

@@ -1,4 +1,4 @@
-package ir.mahdiparastesh.fortuna.util
+package ir.mahdiparastesh.fortuna.ctrl
 
 import android.content.Context
 import android.content.pm.PackageManager
@@ -7,6 +7,7 @@ import androidx.core.net.toUri
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.sect.Grid
 import ir.mahdiparastesh.fortuna.util.AndroidUtils.iterate
+import ir.mahdiparastesh.fortuna.util.NumberUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate

@@ -50,6 +50,10 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import ir.mahdiparastesh.fortuna.base.MainPage
+import ir.mahdiparastesh.fortuna.ctrl.Database
+import ir.mahdiparastesh.fortuna.ctrl.Dropbox
+import ir.mahdiparastesh.fortuna.ctrl.Server
+import ir.mahdiparastesh.fortuna.ctrl.Sexbook
 import ir.mahdiparastesh.fortuna.databinding.MainBinding
 import ir.mahdiparastesh.fortuna.sect.BackupDialog
 import ir.mahdiparastesh.fortuna.sect.ChronometerDialog
@@ -62,13 +66,10 @@ import ir.mahdiparastesh.fortuna.sect.StatisticsDialog
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.sect.VariabilisDialog
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
-import ir.mahdiparastesh.fortuna.util.Dropbox
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import ir.mahdiparastesh.fortuna.util.NumberUtils.z
 import ir.mahdiparastesh.fortuna.util.Numerals
-import ir.mahdiparastesh.fortuna.util.Server
-import ir.mahdiparastesh.fortuna.util.Sexbook
 import ir.mahdiparastesh.fortuna.util.UiTools.blur
 import ir.mahdiparastesh.fortuna.util.UiTools.color
 import kotlinx.coroutines.CoroutineScope
@@ -88,6 +89,7 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
     override val c: Fortuna by lazy { applicationContext as Fortuna }
     val b: MainBinding by lazy { MainBinding.inflate(layoutInflater) }
     val m: Model by viewModels()
+    var db: Database? = null
     var dropbox: Dropbox? = null
 
     val night: Boolean by lazy {
@@ -309,6 +311,7 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
 
     override fun onResume() {
         super.onResume()
+        db = Database(c)
         dropbox?.onResume()
     }
 
@@ -593,6 +596,12 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
                 return; }
             finish()
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        db?.close()
+        db = null
     }
 
     override fun onStop() {

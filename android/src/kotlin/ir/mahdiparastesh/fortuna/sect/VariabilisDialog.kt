@@ -24,6 +24,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.Luna
 import ir.mahdiparastesh.fortuna.R
+import ir.mahdiparastesh.fortuna.ctrl.Sexbook
 import ir.mahdiparastesh.fortuna.databinding.VariabilisDialogBinding
 import ir.mahdiparastesh.fortuna.util.BaseDialogue
 import ir.mahdiparastesh.fortuna.util.Emojis
@@ -32,7 +33,6 @@ import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toVariabilis
 import ir.mahdiparastesh.fortuna.util.NumberUtils.z
-import ir.mahdiparastesh.fortuna.util.Sexbook
 import ir.mahdiparastesh.fortuna.util.UiTools.color
 import java.time.chrono.ChronoLocalDate
 import java.time.temporal.ChronoField

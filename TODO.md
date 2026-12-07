@@ -4,7 +4,6 @@
 
 * Secondary Emoji? using '-' separators?
 * UNDO capabilities for Vita just like 3D programs (action-based)
-* A SQLite database? Or a non-relational database?
 
 ### 🔮 Data Access
 

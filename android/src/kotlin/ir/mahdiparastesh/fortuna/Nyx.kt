@@ -13,12 +13,12 @@ import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import ir.mahdiparastesh.fortuna.ctrl.Dropbox
+import ir.mahdiparastesh.fortuna.ctrl.Sexbook
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
-import ir.mahdiparastesh.fortuna.util.Dropbox
 import ir.mahdiparastesh.fortuna.util.NumberUtils
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
-import ir.mahdiparastesh.fortuna.util.Sexbook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

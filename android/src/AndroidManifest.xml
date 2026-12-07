@@ -101,7 +101,7 @@
         </receiver>
 
         <service
-            android:name=".util.Server"
+            android:name=".ctrl.Server"
             android:exported="false"
             android:foregroundServiceType="dataSync"
             android:stopWithTask="false" />
