@@ -14,5 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Fortuna"
-include(":core")
 include(":android")

@@ -78,7 +78,7 @@ android {
 }
 
 dependencies {
-    api(project(":core"))
+    api(files("lib/iranian-chronology-1.1.jar"))
 
     implementation(libs.activity.ktx)
     implementation(libs.constraintlayout)
