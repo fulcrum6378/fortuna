@@ -43,18 +43,19 @@ android {
         res.directories += "src/res"
         res.directories += "src/res_gregorian"
     }
+    sourceSets.named("test") {
+        kotlin.directories += "test"
+    }
 
     buildFeatures {
         buildConfig = true
         viewBinding = true
     }
-    signingConfigs {
-        create("main") {
-            storeFile = file(System.getenv("JKS_PATH"))
-            storePassword = System.getenv("JKS_PASS")
-            keyAlias = "fortuna"
-            keyPassword = System.getenv("JKS_PASS")
-        }
+    signingConfigs.create("main") {
+        storeFile = file(System.getenv("JKS_PATH"))
+        storePassword = System.getenv("JKS_PASS")
+        keyAlias = "fortuna"
+        keyPassword = System.getenv("JKS_PASS")
     }
     buildTypes {
         debug {
@@ -69,20 +70,11 @@ android {
             signingConfig = signingConfigs.getByName("main")
         }
     }
-    lint { checkReleaseBuilds = false }
+    lint.checkReleaseBuilds = false
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_25
-        targetCompatibility = JavaVersion.VERSION_25
-    }
-    kotlin {
-        target {
-            compilerOptions {
-                jvmTarget.set(JvmTarget.JVM_25)
-                freeCompilerArgs.add("-Xannotation-default-target=param-property")
-            }
-        }
-    }
+    compileOptions.sourceCompatibility = JavaVersion.VERSION_25
+    compileOptions.targetCompatibility = JavaVersion.VERSION_25
+    kotlin.target.compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
 }
 
 dependencies {
@@ -98,4 +90,5 @@ dependencies {
     implementation(libs.material)
     implementation(libs.coroutines.android)
     implementation(libs.nanohttpd)
+    testImplementation(libs.junit)
 }
