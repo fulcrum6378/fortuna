@@ -1,6 +1,5 @@
 package ir.mahdiparastesh.fortuna
 
-import ir.mahdiparastesh.fortuna.base.FortunaContext
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -14,7 +13,7 @@ import java.io.StringReader
  * so we put the whole data in a single file.
  */
 class Vita(
-    private val c: FortunaContext,
+    private val c: Fortuna,
     file: File? = null,
     text: String? = null,
 ) : HashMap<String, Luna>() {
@@ -78,7 +77,7 @@ class Vita(
     /** Dumps Vita data into a string to be written in a *.vita file. */
     private fun dump(): String = StringBuilder().apply {
         var hasVerbum: Boolean
-        this@Vita.toSortedMap().forEach { (k, luna) ->
+        this@Vita.toSortedMap().forEach { [k, luna] ->
             append("@$k")
             luna.default?.also { score ->
                 append("~${score.writeScore()}")
@@ -137,7 +136,7 @@ class Vita(
     /** Removes all empty entries. */
     fun reform() {
         val removal = arrayListOf<String>()
-        for ((key, luna) in this) {
+        for ([key, luna] in this) {
             if (luna.isEmpty() && key != c.luna)
                 removal.add(key)
         }
@@ -146,7 +145,7 @@ class Vita(
 
     /** Checks it there are any valuable data in the Vita. */
     fun hasData(): Boolean {
-        for ((_, luna) in this)
+        for ([_, luna] in this)
             if (!luna.isEmpty())
                 return true
         return false

@@ -20,3 +20,5 @@
 * Special emoji icons?
 
 ### ✨ Special
+
+* Update README

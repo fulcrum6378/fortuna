@@ -38,14 +38,14 @@ class Database(private val c: Context) {
         )
     }
 
-    fun insertVar(luna: String, dies: Int, score: Float, emoji: String?, verbum: String?) {
+    fun insertVariabilis(luna: String, dies: Int, score: Float, emoji: String?, verbum: String?) {
         db.execSQL(
             "INSERT OR REPLACE INTO $TABLE_VARIABILIS VALUES (?, ?, ?, ?)",
             arrayOf<Any?>(getVarId(luna, dies), score, emoji, verbum)
         )
     }
 
-    fun deleteVar(luna: String, dies: Int) {
+    fun deleteVariabilis(luna: String, dies: Int) {
         db.execSQL(
             "DELETE FROM $TABLE_VARIABILIS WHERE date = ?",
             arrayOf<Any>(getVarId(luna, dies))
@@ -57,11 +57,11 @@ class Database(private val c: Context) {
 
     fun insertAll(vita: Vita) {
         db.transaction {
-            for ((key, luna) in vita) {
+            for ([key, luna] in vita) {
                 if (luna.default != null)
-                    insertVar(key, 0, luna.default!!, luna.emoji, luna.verbum)
+                    insertVariabilis(key, 0, luna.default!!, luna.emoji, luna.verbum)
                 for (i in luna.diebus.indices) {
-                    if (luna[i] != null) insertVar(
+                    if (luna[i] != null) insertVariabilis(
                         key, i + 1, luna[i]!!,
                         luna.emojis[i], luna.verba[i]
                     )

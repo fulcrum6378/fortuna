@@ -81,12 +81,18 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.chrono.ChronoLocalDate
 import java.time.temporal.ChronoField
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.ceil
 
-class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelectedListener {
+/**
+ * The main page of Fortuna must have:
+ * 1. a Panel for navigating through calendars
+ * 2. a Grid for the current month and the scores given to its days
+ */
+class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener {
 
-    override val c: Fortuna by lazy { applicationContext as Fortuna }
+    val c: Fortuna by lazy { applicationContext as Fortuna }
     val b: MainBinding by lazy { MainBinding.inflate(layoutInflater) }
     val m: Model by viewModels()
     var db: Database? = null
@@ -96,10 +102,23 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
         resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
-    override val cp: FloatArray by lazy { if (!night) cpl else createCPD() }
-    override val cpl: FloatArray = createCPL()
-    override val cs: FloatArray by lazy { if (!night) csl else createCSD() }
-    override val csl: FloatArray = createCSL()
+
+    /** Creates a light version of the primary theme colour. */
+    fun createCPL(): FloatArray = floatArrayOf(0.296875f, 0.68359375f, 0.3125f)  // #4CAF50
+
+    /** Creates a dark version of the primary theme colour. */
+    fun createCPD(): FloatArray = floatArrayOf(0.01171875f, 0.296875f, 0.0234375f)  // #034C06
+
+    /** Creates a light version of the secondary theme colour. */
+    fun createCSL(): FloatArray = floatArrayOf(0.953125f, 0.26171875f, 0.2109375f)  // #F44336
+
+    /** Creates a dark version of the secondary theme colour. */
+    fun createCSD(): FloatArray = floatArrayOf(0.40234375f, 0.05078125f, 0.0234375f)  // #670D06
+
+    val cp: FloatArray by lazy { if (!night) cpl else createCPD() }
+    val cpl: FloatArray = createCPL()
+    val cs: FloatArray by lazy { if (!night) csl else createCSD() }
+    val csl: FloatArray = createCSL()
 
     /** Improved drawable for the fields in [VariabilisDialog] and [ChronometerDialog] */
     val varFieldBg: MaterialShapeDrawable by lazy {
@@ -471,21 +490,24 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
                                 c, packageName, exported
                             )
                         )
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        flags =
+                            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
                     }.also { startActivity(it) }
                 }
             }
         }
     }
 
+    /** Updates only the year and month inputs of Panel. */
     @SuppressLint("SetTextI18n")
-    override fun updatePanel() {
+    fun updatePanel() {
         b.annus.setText(c.date[ChronoField.YEAR].toString())
         b.luna.setSelection(c.date[ChronoField.MONTH_OF_YEAR] - 1)
     }
 
+    /** Refreshes Grid and its header contents which reside in Panel. Also adjusts Grid's size. */
     @SuppressLint("SetTextI18n", "DefaultLocale")
-    override fun updateGrid() {
+    fun updateGrid() {
         if (b.grid.adapter == null)
             b.grid.adapter = Grid(this)
         else {
@@ -554,18 +576,37 @@ class Main : FragmentActivity(), MainPage, NavigationView.OnNavigationItemSelect
             ?.show(supportFragmentManager, VariabilisDialog.TAG)
     }
 
-    override fun onDateChanged() {
+    /** Updates everything whenever the calendar changes. */
+    fun onDateChanged() {
         rollingLunaWithAnnus = true
         rollingLuna = true
-        super.onDateChanged()
+        c.luna = c.date.toKey()
+        updatePanel()
+        updateGrid()
         b.annus.blur(c)
     }
 
+    /** Adds N months to or subtracts them from the [Fortuna.date]. */
+    fun moveInMonths(forward: Boolean, nTimes: Long = 1L) {
+        c.date =
+            if (forward) c.date.plus(nTimes, ChronoUnit.MONTHS)
+            else c.date.minus(nTimes, ChronoUnit.MONTHS)
+        onDateChanged()
+    }
+
+    /** Adds N years to or subtracts them from the [Fortuna.date]. */
     @SuppressLint("SetTextI18n")
-    override fun moveInYears(to: Int) {
+    fun moveInYears(to: Int) {
         rollingAnnusItself = true
         b.annus.setText((b.annus.text.toString().toInt() + to).toString())
         b.annus.blur(c)
+    }
+
+    /** Saves data of a day cell in the [Vita]. */
+    fun saveDies(luna: Luna, i: Int, score: Float?, emoji: String?, verbum: String?) {
+        luna.set(i, score, emoji, verbum)
+        c.vita.save()
+        updateGrid()
     }
 
     /** Proper implementation of vibration in across different supported APIs */
