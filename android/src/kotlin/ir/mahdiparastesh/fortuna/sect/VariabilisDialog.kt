@@ -51,7 +51,7 @@ class VariabilisDialog : BaseDialogue() {
             spl[0].toInt(), spl[1].toInt(), if (i != -1) i + 1 else 1
         )
     }
-    private val luna: Luna by lazy { c.c.vita[lunaKey] }
+    private val luna: Luna by lazy { c.c.db.getLuna(lunaKey) }
     private val b: VariabilisDialogBinding by lazy { VariabilisDialogBinding.inflate(c.layoutInflater) }
 
     companion object {

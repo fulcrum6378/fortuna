@@ -65,22 +65,19 @@ Here is a complete example:
 
 The app is divided into two modules:
 
-- **core**: abstract Fortuna capabilities for any Java-based platform
-- **android**: the Android application which uses the core module
+- **android**: the Android application
 - **web**: the web version of Fortuna as a single-page application
 
 #### Main classes
 
-- [**Vita.kt**](core/kotlin/ir/mahdiparastesh/fortuna/Vita.kt) (core) :
+- [**Vita.kt**](android/src/kotlin/ir/mahdiparastesh/fortuna/data/Vita.kt) :
   reads and writes Vita files and includes all the related utilities
 
 - [**Fortuna.kt**](android/src/kotlin/ir/mahdiparastesh/fortuna/Fortuna.kt) :
-  the Application subclass implementing
-  [FortunaContext](core/kotlin/ir/mahdiparastesh/fortuna/base/FortunaContext.kt)
+  an Application subclass
 
 - [**Main.kt**](android/src/kotlin/ir/mahdiparastesh/fortuna/Main.kt) :
-  the main and only Activity instance in this app, implementing
-  [MainPage](core/kotlin/ir/mahdiparastesh/fortuna/base/MainPage.kt)
+  the main and only Activity instance in this app
 
 - [**Nyx.kt**](android/src/kotlin/ir/mahdiparastesh/fortuna/Nyx.kt) :
   a BroadcastReceiver that performs a few tasks at 12 AM; including:
@@ -91,12 +88,6 @@ The app is divided into two modules:
 
 #### Subpackages
 
-- [**base**](core/kotlin/ir/mahdiparastesh/fortuna/base) (core) :
-  base classes for any imaginable Fortuna app
-    - [FortunaContext.kt](core/kotlin/ir/mahdiparastesh/fortuna/base/FortunaContext.kt) :
-      skeleton of a Fortuna app
-    - [MainPage.kt](core/kotlin/ir/mahdiparastesh/fortuna/base/MainPage.kt) :
-      skeleton of the main page of a Fortuna app
 - [**sect**](android/src/kotlin/ir/mahdiparastesh/fortuna/sect) :
   internal and external sections of this app
 - [**util**](android/src/kotlin/ir/mahdiparastesh/fortuna/util) :

@@ -9,9 +9,6 @@ import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -25,12 +22,6 @@ class Fortuna : Application() {
 
     /** Main [Vita] object used across a Fortuna application */
     lateinit var vita: Vita
-
-    /** Default Vita file */
-    val stored: File by lazy { File(filesDir, getString(R.string.export_file)) }
-
-    /** A copy of [stored] as a backup */
-    val backup: File by lazy { File(filesDir, getString(R.string.backup_file)) }
 
     /** Default calendar type used across a Fortuna application */
     @Suppress("KotlinConstantConditions")
@@ -62,7 +53,6 @@ class Fortuna : Application() {
         super.onCreate()
         date = chronology.dateNow()
         luna = date.toKey()
-        vita = Vita(this)
         updateToday()
     }
 
@@ -97,13 +87,6 @@ class Fortuna : Application() {
             date.lengthOfMonth()
         else  // future months
             null
-
-    /** Copies data from [stored] into [backup]. */
-    fun backupVita() {
-        FileOutputStream(backup).use { fos ->
-            fos.write(FileInputStream(stored).use { it.readBytes() })
-        }
-    }
 
     /**
      * Other calendar types used for elaboration

@@ -4,11 +4,13 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.getStringOrNull
 import androidx.core.database.sqlite.transaction
 import ir.mahdiparastesh.fortuna.Fortuna
+import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.util.AndroidUtils.iterate
 import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import java.io.File
+import java.io.FileInputStream
 
 /**
  * Manages a SQLite database.
@@ -43,6 +45,15 @@ class Database(private val c: Fortuna) {
         )
         theDB.execSQL(
             "CREATE INDEX index_${VARIABILIS}_date ON $VARIABILIS (`date`)"
+        )
+
+        insertVariabiles(
+            Vita.load(
+                String(
+                    FileInputStream(
+                        File(c.filesDir, c.getString(R.string.export_file))
+                    ).use { it.readBytes() }), c.chronology
+            )
         )
     }
 
@@ -92,13 +103,13 @@ class Database(private val c: Fortuna) {
         )
     }
 
-    fun getAll(): Vita {
-        val vita = hashMapOf<String, Luna>()
+    fun getVariabiles(): Vita {
+        val vita = Vita()
         // TODO
-        return vita as Vita
+        return vita
     }
 
-    fun insertAll(vita: Vita) {
+    fun insertVariabiles(vita: Vita) {
         db.transaction {
             for ([key, luna] in vita) {
                 if (luna.default != null)
@@ -112,4 +123,12 @@ class Database(private val c: Fortuna) {
             }
         }
     }
+
+    fun deleteVariabiles() {
+        db.execSQL("DELETE FROM $VARIABILIS")
+    }
+
+    fun areThereAnyVariabiles(): Boolean =
+        db.rawQuery("SELECT COUNT(date) FROM $VARIABILIS", null)
+            .use { it.getLong(0) } > 0
 }

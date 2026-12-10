@@ -95,7 +95,6 @@ class Nyx : BroadcastReceiver() {
         }
 
         // backup
-        c.backupVita()
         val dropbox = Dropbox(c)
         if (dropbox.isAuthenticated())
             CoroutineScope(Dispatchers.IO).launch { dropbox.backup() }

@@ -333,8 +333,6 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         addOnNewIntentListener { resolveIntent(it) }
         resolveIntent(intent)
         onBackPressedDispatcher.addCallback(goBack)
-
-        // c.db.insertAll(c.vita)  // todo
     }
 
     override fun onResume() {
@@ -384,7 +382,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
             R.id.navSearch -> SearchDialog().show(supportFragmentManager, SearchDialog.TAG)
             R.id.navStat -> StatisticsDialog().show(supportFragmentManager, StatisticsDialog.TAG)
             R.id.navExport ->
-                if (c.vita.hasData()
+                if (c.db.areThereAnyVariabiles()
                 ) exportLauncher.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = Fortuna.VITA_MIME_TYPE
@@ -401,8 +399,9 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
                 })
 
             R.id.navSend ->
-                if (c.vita.hasData())
-                    c.vita.export().also { sendFile(it, R.string.export_file) }
+                if (c.db.areThereAnyVariabiles())
+                    Vita.dump(c.vita).encodeToByteArray()
+                        .also { sendFile(it, R.string.export_file) }
                 else
                     Toast.makeText(
                         c, R.string.emptyVita, Toast.LENGTH_SHORT
@@ -431,7 +430,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
             val bExp = try {
                 c.contentResolver.openFileDescriptor(it.data!!.data!!, "w")?.use { des ->
                     FileOutputStream(des.fileDescriptor).use { fos ->
-                        fos.write(c.vita.export())
+                        fos.write(Vita.dump(c.vita).encodeToByteArray())
                     }
                 }
                 true
@@ -462,7 +461,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
             }
             val imported: Vita
             try {
-                imported = Vita(c, text = data)
+                imported = Vita.load(data, c.chronology)
             } catch (_: Exception) {
                 Toast.makeText(
                     c, R.string.importReadError,
@@ -474,7 +473,8 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
                 setTitle(c.resources.getString(R.string.navImport))
                 setMessage(c.resources.getString(R.string.askImport))
                 setPositiveButton(R.string.yes) { _, _ ->
-                    c.vita = imported.also { vita -> vita.save() }
+                    c.db.deleteVariabiles()
+                    imported.also { vita -> c.db.insertVariabiles(vita) }
                     updateGrid()
                     Toast.makeText(c, R.string.done, Toast.LENGTH_LONG).show()
                 }
@@ -524,8 +524,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     @SuppressLint("SetTextI18n", "DefaultLocale")
     fun updateGrid(reloadData: Boolean = true) {
         if (reloadData) {
-            // m.luna = c.vita[c.luna]
-            m.luna = c.db.getLuna(c.luna)  // todo
+            m.luna = c.db.getLuna(c.luna)
             m.maximumStats = c.maximaForStats(c.date, c.luna)
             m.refreshTimes++
         }
@@ -623,7 +622,6 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     /** Saves data of a day cell in the [Vita]. */
     fun saveDies(luna: Luna, i: Int, score: Float?, emoji: String?, verbum: String?) {
         luna.set(i, score, emoji, verbum)
-        c.vita.save()
         if (score != null)
             c.db.insertVariabilis(c.luna, i + 1, score, emoji, verbum)
         else
