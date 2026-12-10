@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import ir.mahdiparastesh.chrono.IranianChronology
 import ir.mahdiparastesh.fortuna.ctrl.Database
+import ir.mahdiparastesh.fortuna.data.Luna
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import java.io.File
@@ -21,7 +23,7 @@ import java.time.temporal.ChronoField
 
 class Fortuna : Application() {
 
-    /** Main [ir.mahdiparastesh.fortuna.Vita] object used across a Fortuna application */
+    /** Main [Vita] object used across a Fortuna application */
     lateinit var vita: Vita
 
     /** Default Vita file */
@@ -41,13 +43,13 @@ class Fortuna : Application() {
     /** A calendar used for navigating at main pages */
     lateinit var date: ChronoLocalDate
 
-    /** A [ir.mahdiparastesh.fortuna.Luna] key for navigating at main pages */
+    /** A [Luna] key for navigating at main pages */
     lateinit var luna: String
 
     /** A calendar that indicates today */
     lateinit var todayDate: ChronoLocalDate
 
-    /** A [ir.mahdiparastesh.fortuna.Luna] key that indicates this month */
+    /** A [Luna] key that indicates this month */
     lateinit var todayLuna: String
 
     /** Main settings of this application (<code>settings.xml</code>) */
@@ -78,7 +80,7 @@ class Fortuna : Application() {
         todayLuna = todayDate.toKey()
     }
 
-    /** Creates a ChronoLocalDate out of a [ir.mahdiparastesh.fortuna.Luna] key. */
+    /** Creates a ChronoLocalDate out of a [Luna] key. */
     fun lunaToDate(luna: String): ChronoLocalDate {
         val spl = luna.split(".")
         return chronology.date(spl[0].toInt(), spl[1].toInt(), 1)

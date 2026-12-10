@@ -12,8 +12,8 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import ir.mahdiparastesh.fortuna.R
-import ir.mahdiparastesh.fortuna.Vita
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.BackupDialogBinding
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
 import ir.mahdiparastesh.fortuna.util.BaseDialogue

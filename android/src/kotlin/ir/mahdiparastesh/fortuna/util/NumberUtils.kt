@@ -1,5 +1,6 @@
 package ir.mahdiparastesh.fortuna.util
 
+import ir.mahdiparastesh.fortuna.ctrl.Database
 import java.time.chrono.ChronoLocalDate
 import java.time.temporal.ChronoField
 
@@ -64,7 +65,7 @@ object NumberUtils {
         if (f != null) {
             ret.append(".")
             var right = 0
-            for ((ff, element) in f.withIndex()) {
+            for ([ff, element] in f.withIndex()) {
                 ret.append(element)
                 right++
                 if (fractionLimit in 1 downTo right) break
@@ -85,4 +86,8 @@ object NumberUtils {
         }
         return units[unit].format(nominalSize.toInt())
     }
+
+    /** Converts a luna key and a day number into a Variabilis ID used in [Database]. */
+    fun dbVariabilisId(luna: String, dies: Int): Int =
+        "${luna.replace(".", "")}${z(dies)}".toInt()
 }

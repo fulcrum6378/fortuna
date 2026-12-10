@@ -10,7 +10,7 @@ import android.widget.ListAdapter
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isVisible
 import ir.mahdiparastesh.fortuna.Main
-import ir.mahdiparastesh.fortuna.Vita
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.GridItemBinding
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.write

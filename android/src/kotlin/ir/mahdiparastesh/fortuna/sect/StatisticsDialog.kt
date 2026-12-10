@@ -15,7 +15,7 @@ import androidx.core.util.containsKey
 import androidx.core.util.forEach
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ir.mahdiparastesh.fortuna.R
-import ir.mahdiparastesh.fortuna.Vita
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.StatisticsDialogBinding
 import ir.mahdiparastesh.fortuna.util.BaseDialogue
 import ir.mahdiparastesh.fortuna.util.DoubleClickListener
@@ -41,7 +41,7 @@ class StatisticsDialog : BaseDialogue() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val scores = arrayListOf<Float>()
         val keyMeanMap = hashMapOf<String, Float>()
-        for ((key, luna) in c.c.vita) {
+        for ([key, luna] in c.c.vita) {
             val lunaScores = arrayListOf<Float>()
             val cal = c.c.lunaToDate(key)
             val maxima = c.c.maximaForStats(cal, key) ?: continue
@@ -60,7 +60,7 @@ class StatisticsDialog : BaseDialogue() {
 
         val maxMonths = c.c.date.range(ChronoField.MONTH_OF_YEAR).maximum.toInt()
         val meanMap = SparseArray<Array<Float?>>()
-        keyMeanMap.forEach { (key, mean) ->
+        keyMeanMap.forEach { [key, mean] ->
             val spl = key.split(".")
             val y = spl[0].toInt()
             val m = spl[1].toInt() - 1

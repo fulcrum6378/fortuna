@@ -52,6 +52,8 @@ import com.google.android.material.shape.ShapeAppearanceModel
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
 import ir.mahdiparastesh.fortuna.ctrl.Server
 import ir.mahdiparastesh.fortuna.ctrl.Sexbook
+import ir.mahdiparastesh.fortuna.data.Luna
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.MainBinding
 import ir.mahdiparastesh.fortuna.sect.BackupDialog
 import ir.mahdiparastesh.fortuna.sect.ChronometerDialog
@@ -203,11 +205,13 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
                     Numerals.all[mItem.itemId].name() ?: Fortuna.SP_NUMERAL_TYPE_DEF
                 )
             }
+            loadNumeral()
             updateGrid()
             updateOverflow()
             shake()
             true
         }
+        loadNumeral()
 
         updateGrid()  // a theme should be applied after ActionBarDrawerToggle is created.
 
@@ -329,6 +333,8 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         addOnNewIntentListener { resolveIntent(it) }
         resolveIntent(intent)
         onBackPressedDispatcher.addCallback(goBack)
+
+        // c.db.insertAll(c.vita)  // todo
     }
 
     override fun onResume() {
@@ -500,24 +506,29 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         }
     }
 
+    private fun loadNumeral() {
+        m.numeral = Numerals.build(
+            c.sp.getString(Fortuna.SP_NUMERAL_TYPE, null)
+                ?.let { if (it == Fortuna.SP_NUMERAL_TYPE_DEF) null else it }
+        )
+    }
+
     /** Updates only the year and month inputs of Panel. */
     @SuppressLint("SetTextI18n")
-    fun updatePanel() {
+    private fun updatePanel() {
         b.annus.setText(c.date[ChronoField.YEAR].toString())
         b.luna.setSelection(c.date[ChronoField.MONTH_OF_YEAR] - 1)
     }
 
     /** Refreshes Grid and its header contents which reside in Panel. Also adjusts Grid's size. */
     @SuppressLint("SetTextI18n", "DefaultLocale")
-    fun updateGrid() {
-        m.luna = c.vita[c.luna]
-        //m.luna = c.db.getLuna(c.luna)  // todo
-        m.numeral = Numerals.build(
-            c.sp.getString(Fortuna.SP_NUMERAL_TYPE, null)
-                ?.let { if (it == Fortuna.SP_NUMERAL_TYPE_DEF) null else it }
-        )
-        m.maximumStats = c.maximaForStats(c.date, c.luna)
-        m.refreshTimes++
+    fun updateGrid(reloadData: Boolean = true) {
+        if (reloadData) {
+            // m.luna = c.vita[c.luna]
+            m.luna = c.db.getLuna(c.luna)  // todo
+            m.maximumStats = c.maximaForStats(c.date, c.luna)
+            m.refreshTimes++
+        }
 
         if (b.grid.adapter == null)
             b.grid.adapter = Grid(this)
@@ -587,6 +598,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         rollingLunaWithAnnus = true
         rollingLuna = true
         c.luna = c.date.toKey()
+
         updatePanel()
         updateGrid()
         b.annus.blur(c)
@@ -612,7 +624,11 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     fun saveDies(luna: Luna, i: Int, score: Float?, emoji: String?, verbum: String?) {
         luna.set(i, score, emoji, verbum)
         c.vita.save()
-        updateGrid()
+        if (score != null)
+            c.db.insertVariabilis(c.luna, i + 1, score, emoji, verbum)
+        else
+            c.db.deleteVariabilis(c.luna, i + 1)
+        updateGrid(false)
     }
 
     /** Proper implementation of vibration in across different supported APIs */

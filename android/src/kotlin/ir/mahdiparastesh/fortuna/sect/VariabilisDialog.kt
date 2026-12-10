@@ -22,9 +22,9 @@ import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ir.mahdiparastesh.fortuna.Fortuna
-import ir.mahdiparastesh.fortuna.Luna
 import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.ctrl.Sexbook
+import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.databinding.VariabilisDialogBinding
 import ir.mahdiparastesh.fortuna.util.BaseDialogue
 import ir.mahdiparastesh.fortuna.util.Emojis
@@ -320,7 +320,7 @@ class VariabilisDialog : BaseDialogue() {
         val sb = StringBuilder()
         if (text.isNotEmpty()) sb.append("\n")
         val defaultPlace = c.m.sexbook.value?.defaultPlace
-        for ((_, _, _, _, hour, minute, second, key, type, place, desc, accurate) in sex) {
+        for ([_, _, _, _, hour, minute, second, key, type, place, desc, accurate] in sex) {
             sb.append(
                 when (type) {
                     0.toByte() -> "Had a wet dream"

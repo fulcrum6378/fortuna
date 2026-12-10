@@ -4,16 +4,22 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.getStringOrNull
 import androidx.core.database.sqlite.transaction
 import ir.mahdiparastesh.fortuna.Fortuna
-import ir.mahdiparastesh.fortuna.Luna
-import ir.mahdiparastesh.fortuna.Vita
+import ir.mahdiparastesh.fortuna.data.Luna
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.util.AndroidUtils.iterate
-import ir.mahdiparastesh.fortuna.util.NumberUtils
+import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import java.io.File
 
+/**
+ * Manages a SQLite database.
+ *
+ * SQLite databases are not required to be closed.
+ */
 class Database(private val c: Fortuna) {
 
     companion object {
         const val VARIABILIS = "variabilis"
+        const val CHANGE = "change"
     }
 
     private val file: File by lazy { c.getDatabasePath("fortuna.db") }
@@ -28,11 +34,10 @@ class Database(private val c: Fortuna) {
         theDB.execSQL(
             """
                 CREATE TABLE $VARIABILIS (
-                    date INTEGER NOT NULL,
+                    date INTEGER NOT NULL UNIQUE PRIMARY KEY,
                     score REAL NOT NULL DEFAULT 0,
                     emoji TEXT,
-                    verbum TEXT,
-                    PRIMARY KEY(date)
+                    verbum TEXT
                 )
             """.trimIndent()
         )
@@ -42,7 +47,7 @@ class Database(private val c: Fortuna) {
     }
 
     fun getLuna(key: String): Luna {
-        val min = getVarId(key, 0)
+        val min = dbVariabilisId(key, 0)
         val max = min + 100
         val splitKey = key.split(".")
         val luna = Luna(
@@ -76,19 +81,22 @@ class Database(private val c: Fortuna) {
     fun insertVariabilis(luna: String, dies: Int, score: Float, emoji: String?, verbum: String?) {
         db.execSQL(
             "INSERT OR REPLACE INTO $VARIABILIS VALUES (?, ?, ?, ?)",
-            arrayOf<Any?>(getVarId(luna, dies), score, emoji, verbum)
+            arrayOf<Any?>(dbVariabilisId(luna, dies), score, emoji, verbum)
         )
     }
 
     fun deleteVariabilis(luna: String, dies: Int) {
         db.execSQL(
             "DELETE FROM $VARIABILIS WHERE date = ?",
-            arrayOf<Any>(getVarId(luna, dies))
+            arrayOf<Any>(dbVariabilisId(luna, dies))
         )
     }
 
-    fun getVarId(luna: String, dies: Int): Int =
-        "${luna.replace(".", "")}${NumberUtils.z(dies)}".toInt()
+    fun getAll(): Vita {
+        val vita = hashMapOf<String, Luna>()
+        // TODO
+        return vita as Vita
+    }
 
     fun insertAll(vita: Vita) {
         db.transaction {
@@ -103,9 +111,5 @@ class Database(private val c: Fortuna) {
                 }
             }
         }
-    }
-
-    fun close() {
-        db.close()
     }
 }

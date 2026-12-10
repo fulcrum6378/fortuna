@@ -19,7 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.Main
 import ir.mahdiparastesh.fortuna.R
-import ir.mahdiparastesh.fortuna.Vita
+import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.SearchDialogBinding
 import ir.mahdiparastesh.fortuna.databinding.SearchDialogItemBinding
 import ir.mahdiparastesh.fortuna.util.AnyViewHolder

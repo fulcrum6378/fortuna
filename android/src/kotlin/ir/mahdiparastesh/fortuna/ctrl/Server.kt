@@ -17,9 +17,9 @@ import androidx.core.net.toUri
 import fi.iki.elonen.NanoHTTPD
 import ir.mahdiparastesh.fortuna.BuildConfig
 import ir.mahdiparastesh.fortuna.Fortuna
-import ir.mahdiparastesh.fortuna.Luna
 import ir.mahdiparastesh.fortuna.Main
 import ir.mahdiparastesh.fortuna.R
+import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.sect.ChronometerDialog
 import ir.mahdiparastesh.fortuna.util.Emojis
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
