@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import ir.mahdiparastesh.chrono.IranianChronology
+import ir.mahdiparastesh.fortuna.ctrl.Database
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import java.io.File
@@ -51,6 +52,8 @@ class Fortuna : Application() {
 
     /** Main settings of this application (<code>settings.xml</code>) */
     val sp: SharedPreferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+
+    val db: Database by lazy { Database(this) }
 
 
     override fun onCreate() {

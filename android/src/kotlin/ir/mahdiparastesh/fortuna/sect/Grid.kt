@@ -9,39 +9,16 @@ import android.view.ViewGroup
 import android.widget.ListAdapter
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isVisible
-import ir.mahdiparastesh.fortuna.Fortuna
-import ir.mahdiparastesh.fortuna.Luna
 import ir.mahdiparastesh.fortuna.Main
 import ir.mahdiparastesh.fortuna.Vita
 import ir.mahdiparastesh.fortuna.databinding.GridItemBinding
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.write
-import ir.mahdiparastesh.fortuna.util.Numeral
-import ir.mahdiparastesh.fortuna.util.Numerals
 import ir.mahdiparastesh.fortuna.util.UiTools.color
 import java.time.temporal.ChronoField
 
 /** Main table of our calendar grid which lists days of a month */
 class Grid(private val c: Main) : ListAdapter {
-    lateinit var luna: Luna
-    private var numeral: Numeral? = null
-    var maximumStats: Int? = null
-    private var refreshTimes = 0
-
-    init {
-        onRefresh()
-    }
-
-    /** Invoked via [Main.updateGrid]. */
-    fun onRefresh() {
-        luna = c.c.vita[c.c.luna]
-        numeral = Numerals.build(
-            c.c.sp.getString(Fortuna.SP_NUMERAL_TYPE, null)
-                ?.let { if (it == Fortuna.SP_NUMERAL_TYPE_DEF) null else it }
-        )
-        maximumStats = c.c.maximaForStats(c.c.date, c.c.luna)
-        refreshTimes++
-    }
 
     private val tc: Int by lazy { c.color(android.R.attr.textColor) }
     private val cpo: Int by lazy { c.color(com.google.android.material.R.attr.colorOnPrimary) }
@@ -71,21 +48,22 @@ class Grid(private val c: Main) : ListAdapter {
 
         // calculation
         val score: Float? =
-            if (i < (maximumStats ?: 0)) luna[i] ?: luna.default else null
-        val isEstimated = i < (maximumStats ?: 0) && luna[i] == null && luna.default != null
+            if (i < (c.m.maximumStats ?: 0)) c.m.luna[i] ?: c.m.luna.default else null
+        val isEstimated =
+            i < (c.m.maximumStats ?: 0) && c.m.luna[i] == null && c.m.luna.default != null
 
         // numbers
-        b.dies.text = numeral.write(i + 1)
+        b.dies.text = c.m.numeral.write(i + 1)
         b.variabilis.text = (if (isEstimated) "c. " else "") + score.displayScore(false)
         b.variabilis.alpha = if (score != null) 1f else .6f
 
         // icons
-        (luna.verba[i]?.isNotBlank() == true).also { show ->
+        (c.m.luna.verba[i]?.isNotBlank() == true).also { show ->
             b.verbumIcon.isVisible = show
             if (show) b.verbumIcon.setImageResource(ir.mahdiparastesh.fortuna.R.drawable.verbum)
             else b.verbumIcon.setImageDrawable(null)
         }
-        val emj = luna.emojis.getOrNull(i)
+        val emj = c.m.luna.emojis.getOrNull(i)
         b.emoji.text = emj
         b.emoji.isVisible = emj != null
 
@@ -114,7 +92,7 @@ class Grid(private val c: Main) : ListAdapter {
                 Color.TRANSPARENT
             }
         }
-        if (refreshTimes != 1)
+        if (c.m.refreshTimes != 1)
             ValueAnimator.ofArgb(cellColours[i], targetColour).apply {
                 addUpdateListener { b.root.setBackgroundColor(it.animatedValue as Int) }
                 // startDelay = 10L * i

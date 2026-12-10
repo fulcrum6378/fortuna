@@ -49,8 +49,6 @@ import com.google.android.material.navigation.NavigationView
 import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
-import ir.mahdiparastesh.fortuna.base.MainPage
-import ir.mahdiparastesh.fortuna.ctrl.Database
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
 import ir.mahdiparastesh.fortuna.ctrl.Server
 import ir.mahdiparastesh.fortuna.ctrl.Sexbook
@@ -69,6 +67,7 @@ import ir.mahdiparastesh.fortuna.util.AndroidUtils
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import ir.mahdiparastesh.fortuna.util.NumberUtils.z
+import ir.mahdiparastesh.fortuna.util.Numeral
 import ir.mahdiparastesh.fortuna.util.Numerals
 import ir.mahdiparastesh.fortuna.util.UiTools.blur
 import ir.mahdiparastesh.fortuna.util.UiTools.color
@@ -95,7 +94,6 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     val c: Fortuna by lazy { applicationContext as Fortuna }
     val b: MainBinding by lazy { MainBinding.inflate(layoutInflater) }
     val m: Model by viewModels()
-    var db: Database? = null
     var dropbox: Dropbox? = null
 
     val night: Boolean by lazy {
@@ -135,6 +133,11 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     private var rollingAnnusItself = false
 
     class Model : ViewModel() {
+        lateinit var luna: Luna
+        var numeral: Numeral? = null
+        var maximumStats: Int? = null
+        var refreshTimes = 0
+
         var sexbook: MutableLiveData<Sexbook.Data?> = MutableLiveData(null)
         var lastSearchQuery: String? = null
         var searchResults = ArrayList<SearchAdapter.Result>()
@@ -330,7 +333,6 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
     override fun onResume() {
         super.onResume()
-        db = Database(c)
         dropbox?.onResume()
     }
 
@@ -508,25 +510,29 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     /** Refreshes Grid and its header contents which reside in Panel. Also adjusts Grid's size. */
     @SuppressLint("SetTextI18n", "DefaultLocale")
     fun updateGrid() {
+        m.luna = c.vita[c.luna]
+        //m.luna = c.db.getLuna(c.luna)  // todo
+        m.numeral = Numerals.build(
+            c.sp.getString(Fortuna.SP_NUMERAL_TYPE, null)
+                ?.let { if (it == Fortuna.SP_NUMERAL_TYPE_DEF) null else it }
+        )
+        m.maximumStats = c.maximaForStats(c.date, c.luna)
+        m.refreshTimes++
+
         if (b.grid.adapter == null)
             b.grid.adapter = Grid(this)
-        else {
-            (b.grid.adapter as Grid).onRefresh()
-            b.grid.invalidateViews()
-        }
-        val mean: Float
-        (b.grid.adapter as Grid).also { grid ->
-            b.defVar.text = grid.luna.default.displayScore(true)
-            val scores = grid.luna.collectScores(grid.maximumStats ?: 0)
-            mean = grid.luna.mean(0, scores)
-            b.lunaMean.text = "∑ : " + grid.luna.sum(0, scores) +
-                    " - x̄: " + String.format(Locale.UK, "%.1f", mean)
-            b.lunaSize.text = AndroidUtils.showBytes(this@Main, grid.luna.size)
-            b.lunaSize.isInvisible = grid.luna.size == 0L
-            b.verbumIcon.isVisible = grid.luna.verbum?.isNotBlank() == true
-            b.emoji.text = grid.luna.emoji
-            b.emoji.isVisible = grid.luna.emoji?.isNotBlank() == true
-        }
+        else b.grid.invalidateViews()
+
+        b.defVar.text = m.luna.default.displayScore(true)
+        val scores = m.luna.collectScores(m.maximumStats ?: 0)
+        val mean = m.luna.mean(0, scores)
+        b.lunaMean.text = "∑ : " + m.luna.sum(0, scores) +
+                " - x̄: " + String.format(Locale.UK, "%.1f", mean)
+        b.lunaSize.text = AndroidUtils.showBytes(this@Main, m.luna.size)
+        b.lunaSize.isInvisible = m.luna.size == 0L
+        b.verbumIcon.isVisible = m.luna.verbum?.isNotBlank() == true
+        b.emoji.text = m.luna.emoji
+        b.emoji.isVisible = m.luna.emoji?.isNotBlank() == true
         b.grid.layoutParams.apply {
             height = (resources.getDimension(R.dimen.gridItemHeight) * ceil(
                 c.date.lengthOfMonth().toFloat() / resources.getInteger(R.integer.gridColumns)
@@ -637,12 +643,6 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
                 return; }
             finish()
         }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        db?.close()
-        db = null
     }
 
     override fun onStop() {
