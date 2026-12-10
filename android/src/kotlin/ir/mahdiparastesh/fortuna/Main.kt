@@ -473,8 +473,8 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
                 setTitle(c.resources.getString(R.string.navImport))
                 setMessage(c.resources.getString(R.string.askImport))
                 setPositiveButton(R.string.yes) { _, _ ->
-                    c.db.deleteVariabiles()
-                    imported.also { vita -> c.db.insertVariabiles(vita) }
+                    c.db.deleteVita()
+                    imported.also { vita -> c.db.insertVita(vita) }
                     updateGrid()
                     Toast.makeText(c, R.string.done, Toast.LENGTH_LONG).show()
                 }
@@ -621,11 +621,8 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
     /** Saves data of a day cell in the [Vita]. */
     fun saveDies(luna: Luna, i: Int, score: Float?, emoji: String?, verbum: String?) {
+        c.db.saveVariabilis(c.luna, i + 1, score, emoji, verbum)
         luna.set(i, score, emoji, verbum)
-        if (score != null)
-            c.db.insertVariabilis(c.luna, i + 1, score, emoji, verbum)
-        else
-            c.db.deleteVariabilis(c.luna, i + 1)
         updateGrid(false)
     }
 

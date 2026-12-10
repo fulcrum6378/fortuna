@@ -359,13 +359,11 @@ class Server : Service() {
                 val lunaKey = date.toKey()
                 if (lunaKey !in c.vita) c.vita[lunaKey] =
                     Luna(len, null, null, null)
-                val luna = c.vita[lunaKey]
 
                 // alter Luna
-                luna.set(day - 1, score, emoji, verbum)
-                c.vita.save()
+                c.db.saveVariabilis(lunaKey, day - 1, score, emoji, verbum)
 
-                // update our UI here
+                // update our UI here TODO
                 if (c.luna == lunaKey)
                     Main.handler?.obtainMessage(Main.HANDLE_VITA_DAY_CHANGED, day == 0)
                         ?.sendToTarget()

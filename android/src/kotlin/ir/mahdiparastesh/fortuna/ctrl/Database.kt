@@ -47,7 +47,7 @@ class Database(private val c: Fortuna) {
             "CREATE INDEX index_${VARIABILIS}_date ON $VARIABILIS (`date`)"
         )
 
-        insertVariabiles(
+        insertVita(
             Vita.load(
                 String(
                     FileInputStream(
@@ -89,6 +89,12 @@ class Database(private val c: Fortuna) {
         return luna
     }
 
+    fun getVita(): Vita {
+        val vita = Vita()
+        // TODO
+        return vita
+    }
+
     fun insertVariabilis(luna: String, dies: Int, score: Float, emoji: String?, verbum: String?) {
         db.execSQL(
             "INSERT OR REPLACE INTO $VARIABILIS VALUES (?, ?, ?, ?)",
@@ -96,20 +102,7 @@ class Database(private val c: Fortuna) {
         )
     }
 
-    fun deleteVariabilis(luna: String, dies: Int) {
-        db.execSQL(
-            "DELETE FROM $VARIABILIS WHERE date = ?",
-            arrayOf<Any>(dbVariabilisId(luna, dies))
-        )
-    }
-
-    fun getVariabiles(): Vita {
-        val vita = Vita()
-        // TODO
-        return vita
-    }
-
-    fun insertVariabiles(vita: Vita) {
+    fun insertVita(vita: Vita) {
         db.transaction {
             for ([key, luna] in vita) {
                 if (luna.default != null)
@@ -124,8 +117,22 @@ class Database(private val c: Fortuna) {
         }
     }
 
-    fun deleteVariabiles() {
+    fun deleteVariabilis(luna: String, dies: Int) {
+        db.execSQL(
+            "DELETE FROM $VARIABILIS WHERE date = ?",
+            arrayOf<Any>(dbVariabilisId(luna, dies))
+        )
+    }
+
+    fun deleteVita() {
         db.execSQL("DELETE FROM $VARIABILIS")
+    }
+
+    fun saveVariabilis(luna: String, dies: Int, score: Float?, emoji: String?, verbum: String?) {
+        if (score != null)
+            c.db.insertVariabilis(luna, dies, score, emoji, verbum)
+        else
+            c.db.deleteVariabilis(luna, dies)
     }
 
     fun areThereAnyVariabiles(): Boolean =
