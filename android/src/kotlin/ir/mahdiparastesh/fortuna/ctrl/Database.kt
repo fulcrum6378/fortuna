@@ -26,7 +26,7 @@ class Database(private val c: Fortuna) {
 
     companion object {
         private const val TBL_VARIABILIS = "variabilis"
-        private const val TBL_CHANGE = "change"
+        private const val TBL_MUTABILIS = "mutabilis"
     }
 
     private val file: File by lazy { c.getDatabasePath("fortuna.db") }
@@ -51,7 +51,20 @@ class Database(private val c: Fortuna) {
         theDB.execSQL(
             "CREATE INDEX index_${TBL_VARIABILIS}_date ON $TBL_VARIABILIS (`date`)"
         )
-        // TODO $TBL_CHANGE
+        theDB.execSQL(
+            """
+                CREATE TABLE $TBL_MUTABILIS (
+                    time INTEGER NOT NULL UNIQUE PRIMARY KEY,
+                    date INTEGER NOT NULL,
+                    from_score REAL,
+                    to_score REAL,
+                    from_emoji TEXT,
+                    to_emoji TEXT,
+                    from_verbum TEXT,
+                    to_verbum TEXT
+                )
+            """.trimIndent()
+        )
 
         insertVita(
             Vita.load(
@@ -62,6 +75,9 @@ class Database(private val c: Fortuna) {
             )
         )
     }
+
+
+    /************************** VARIABILIS **************************/
 
     fun getVariabilis(date: Int): Dies {
         val isDefault = (date % 100) == 0
@@ -163,10 +179,7 @@ class Database(private val c: Fortuna) {
     }
 
     fun deleteVariabilis(date: Int) {
-        db.execSQL(
-            "DELETE FROM $TBL_VARIABILIS WHERE date = ?",
-            arrayOf<Any>(date)
-        )
+        db.execSQL("DELETE FROM $TBL_VARIABILIS WHERE date = ?", arrayOf<Any>(date))
     }
 
     fun deleteVita() {
@@ -195,4 +208,7 @@ class Database(private val c: Fortuna) {
             (date / 100) % 100,
             if (date % 100 > 0) date % 100 else 1
         )
+
+
+    /************************** MUTABILIS ***************************/
 }
