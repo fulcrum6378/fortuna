@@ -51,6 +51,7 @@ class Database(private val c: Fortuna) {
         theDB.execSQL(
             "CREATE INDEX index_${TBL_VARIABILIS}_date ON $TBL_VARIABILIS (`date`)"
         )
+        // TODO $TBL_CHANGE
 
         insertVita(
             Vita.load(

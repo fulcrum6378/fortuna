@@ -573,6 +573,8 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
         if (!night) WindowCompat.getInsetsController(window, window.decorView)
             .isAppearanceLightStatusBars = mean == 0f
+
+        (b.grid.adapter as Grid).shock()
     }
 
     /** Updates the overflow menu after the numeral system is changed. */
@@ -631,11 +633,11 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
     /** Proper implementation of vibration in across different supported APIs */
     @Suppress("DEPRECATION")
-    fun shake(dur: Long = 40L) {
+    fun shake(duration: Long = 40L, amplitude: Int = 100) {
         (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
         else getSystemService(VIBRATOR_SERVICE) as Vibrator)
-            .vibrate(VibrationEffect.createOneShot(dur, 100))
+            .vibrate(VibrationEffect.createOneShot(duration, amplitude))
     }
 
     private fun updateServerStatus() {

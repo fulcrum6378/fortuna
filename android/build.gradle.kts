@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -15,7 +13,7 @@ android {
         minSdk = 30
         targetSdk = 37
         versionCode = 15
-        versionName = "17.5.0"
+        versionName = "17.5.5"
     }
 
     flavorDimensions += "calendar"
@@ -74,7 +72,7 @@ android {
 
     compileOptions.sourceCompatibility = JavaVersion.VERSION_25
     compileOptions.targetCompatibility = JavaVersion.VERSION_25
-    kotlin.target.compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
+    kotlin.target.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
 }
 
 dependencies {

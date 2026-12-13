@@ -359,7 +359,7 @@ class Server : Service() {
                 val lunaKey = date.toKey()
 
                 // alter Luna
-                c.db.saveVariabilis(dbVariabilisId(lunaKey, day - 1), score, emoji, verbum)
+                c.db.saveVariabilis(dbVariabilisId(lunaKey, day), score, emoji, verbum)
 
                 // update our UI here
                 if (c.luna == lunaKey)
