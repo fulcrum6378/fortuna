@@ -32,7 +32,7 @@ class Luna(
 
     fun isEmpty() = diebus.all { it == null } && default == null
 
-    fun collectScores(maxDays: Int): ArrayList<Float>? {
+    fun statScores(maxDays: Int): ArrayList<Float>? {
         if (maxDays == 0) return null
         val scores = arrayListOf<Float>()
         for (v in 0 until maxDays)
@@ -40,24 +40,25 @@ class Luna(
         return scores
     }
 
-    fun sum(maxDays: Int, scores: ArrayList<Float>? = collectScores(maxDays)): Float {
-        if (scores == null) return 0f
+    fun sum(maxDays: Int): Float? {
+        val scores = statScores(maxDays) ?: return null
         return if (scores.isEmpty()) 0f else scores.sum()
     }
 
-    fun mean(maxDays: Int, scores: ArrayList<Float>? = collectScores(maxDays)): Float {
-        if (scores == null) return 0f
+    fun mean(maxDays: Int): Float? {
+        val scores = statScores(maxDays) ?: return null
         return if (scores.isEmpty()) 0f else scores.sum() / scores.size
     }
 
-    fun mode(): Float {
-        val scoreStats = hashMapOf<Float, Int>()
-        for (score in diebus) if (score != null) {
-            if (score !in scoreStats)
-                scoreStats[score] = 1
+    fun mode(maxDays: Int): Float? {
+        val scores = statScores(maxDays) ?: return null
+        val scoreRepetitions = hashMapOf<Float, Int>()
+        for (score in scores) {
+            if (score !in scoreRepetitions)
+                scoreRepetitions[score] = 1
             else
-                scoreStats[score] = scoreStats[score]!! + 1
+                scoreRepetitions[score] = scoreRepetitions[score]!! + 1
         }
-        return scoreStats.toSortedMap { _, v -> v.toInt() }.toList()[0].first
+        return scoreRepetitions.toSortedMap { _, v -> v.toInt() }.toList()[0].first
     }
 }

@@ -533,9 +533,13 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         else b.grid.invalidateViews()
 
         b.defVar.text = m.luna.default.displayScore(true)
-        val mean = m.luna.mean(m.maximumStats ?: 0)
-        b.lunaLeftDetail.text = "Mean: " + String.format(Locale.UK, "%.2f", mean)
-        b.lunaRightDetail.text = "Mode: ${m.luna.mode()}"
+        val statMaxDays = m.maximumStats ?: 0
+        val mean = m.luna.mean(statMaxDays)
+        val mode = m.luna.mode(statMaxDays)
+        b.lunaLeftDetail.text =
+            if (mean != null) "Mean: " + String.format(Locale.UK, "%.2f", mean)
+            else ""
+        b.lunaRightDetail.text = if (mode != null) "Mode: $mode" else ""
         b.verbumIcon.isVisible = m.luna.verbum?.isNotBlank() == true
         b.emoji.text = m.luna.emoji
         b.emoji.isVisible = m.luna.emoji?.isNotBlank() == true
@@ -548,7 +552,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
         val bgColor: Int
         val fgColor: Int
-        if (mean == 0f) {  // empty or mediocre
+        if (mean == null || mean == 0f) {  // empty or mediocre
             bgColor = Color.TRANSPARENT
             fgColor = color(android.R.attr.textColor)
         } else {
