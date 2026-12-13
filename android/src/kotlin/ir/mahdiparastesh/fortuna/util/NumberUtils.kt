@@ -90,4 +90,14 @@ object NumberUtils {
     /** Converts a luna key and a day number into a Variabilis ID used in [Database]. */
     fun dbVariabilisId(luna: String, dies: Int): Int =
         "${luna.replace(".", "")}${z(dies)}".toInt()
+
+    /** Converts a date into a Variabilis ID used in [Database]. */
+    fun dbVariabilisId(date: ChronoLocalDate): Int =
+        (date[ChronoField.YEAR] * 10000) +
+                (date[ChronoField.MONTH_OF_YEAR] * 100) +
+                date[ChronoField.DAY_OF_MONTH]
+
+    /** Converts a date into a Variabilis ID used in [Database]. */
+    fun dbVariabilisId(year: Int, month: Int, day: Int): Int =
+        (year * 10000) + (month * 100) + day
 }

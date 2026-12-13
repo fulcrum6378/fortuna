@@ -1,16 +1,21 @@
 package ir.mahdiparastesh.fortuna.ctrl
 
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.getFloatOrNull
 import androidx.core.database.getStringOrNull
 import androidx.core.database.sqlite.transaction
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.R
+import ir.mahdiparastesh.fortuna.data.Dies
 import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.util.AndroidUtils.iterate
 import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
+import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import java.io.File
 import java.io.FileInputStream
+import java.time.chrono.ChronoLocalDate
 
 /**
  * Manages a SQLite database.
@@ -20,8 +25,8 @@ import java.io.FileInputStream
 class Database(private val c: Fortuna) {
 
     companion object {
-        const val VARIABILIS = "variabilis"
-        const val CHANGE = "change"
+        private const val TBL_VARIABILIS = "variabilis"
+        private const val TBL_CHANGE = "change"
     }
 
     private val file: File by lazy { c.getDatabasePath("fortuna.db") }
@@ -35,7 +40,7 @@ class Database(private val c: Fortuna) {
     fun install(theDB: SQLiteDatabase) {
         theDB.execSQL(
             """
-                CREATE TABLE $VARIABILIS (
+                CREATE TABLE $TBL_VARIABILIS (
                     date INTEGER NOT NULL UNIQUE PRIMARY KEY,
                     score REAL NOT NULL DEFAULT 0,
                     emoji TEXT,
@@ -44,7 +49,7 @@ class Database(private val c: Fortuna) {
             """.trimIndent()
         )
         theDB.execSQL(
-            "CREATE INDEX index_${VARIABILIS}_date ON $VARIABILIS (`date`)"
+            "CREATE INDEX index_${TBL_VARIABILIS}_date ON $TBL_VARIABILIS (`date`)"
         )
 
         insertVita(
@@ -55,6 +60,33 @@ class Database(private val c: Fortuna) {
                     ).use { it.readBytes() }), c.chronology
             )
         )
+    }
+
+    fun getVariabilis(date: Int): Dies {
+        val isDefault = (date % 100) == 0
+        val cur1 = db.rawQuery(
+            "SELECT score, emoji, verbum FROM $TBL_VARIABILIS WHERE date = $date LIMIT 1",
+            null
+        )
+        val cur2: Cursor? = if (isDefault) null else {
+            val defDate = (date / 100) * 100
+            db.rawQuery(
+                "SELECT score, emoji, verbum FROM $TBL_VARIABILIS WHERE date = $defDate LIMIT 1",
+                null
+            )
+        }
+        val has1 = cur1.moveToNext()
+        val has2 = cur2?.moveToNext() == true
+        val dies = Dies(
+            if (has1) cur1.getFloatOrNull(0) else null,
+            if (has1) cur1.getStringOrNull(1) else null,
+            if (has1) cur1.getStringOrNull(2) else null,
+            if (has2) cur2.getFloatOrNull(0) else null,
+            if (has2) cur2.getStringOrNull(1) else null,
+        )
+        cur1.close()
+        cur2?.close()
+        return dies
     }
 
     fun getLuna(key: String): Luna {
@@ -68,37 +100,46 @@ class Database(private val c: Fortuna) {
         )
 
         db.rawQuery(
-            "SELECT * FROM $VARIABILIS WHERE date >= $min AND date < $max",
-            null
+            "SELECT * FROM $TBL_VARIABILIS WHERE date >= $min AND date < $max", null
         ).iterate {
-            val dies = (getInt(0) - min) - 1
-            val score = getFloat(1)
-            val emoji = getStringOrNull(2)
-            val verbum = getStringOrNull(3)
-
-            if (dies == -1) {
-                luna.default = score
-                luna.emoji = emoji
-                luna.verbum = verbum
-            } else {
-                luna.diebus[dies] = score
-                luna.emojis[dies] = emoji
-                luna.verba[dies] = verbum
-            }
+            populateLuna(luna, (getInt(0) - min) - 1)
         }
         return luna
     }
 
     fun getVita(): Vita {
         val vita = Vita()
-        // TODO
+        db.rawQuery("SELECT * FROM $TBL_VARIABILIS", null).iterate {
+            val date = getInt(0)
+            val localDate = dateFromVariabilisId(date)
+            val lunaKey = localDate.toKey()
+            if (lunaKey !in vita)
+                vita[lunaKey] = Luna(localDate.lengthOfMonth())
+            populateLuna(vita[lunaKey]!!, (date % 100) - 1)
+        }
         return vita
     }
 
-    fun insertVariabilis(luna: String, dies: Int, score: Float, emoji: String?, verbum: String?) {
+    fun Cursor.populateLuna(luna: Luna, dies: Int) {
+        val score = getFloat(1)
+        val emoji = getStringOrNull(2)
+        val verbum = getStringOrNull(3)
+
+        if (dies == -1) {
+            luna.default = score
+            luna.emoji = emoji
+            luna.verbum = verbum
+        } else {
+            luna.diebus[dies] = score
+            luna.emojis[dies] = emoji
+            luna.verba[dies] = verbum
+        }
+    }
+
+    fun insertVariabilis(date: Int, score: Float, emoji: String?, verbum: String?) {
         db.execSQL(
-            "INSERT OR REPLACE INTO $VARIABILIS VALUES (?, ?, ?, ?)",
-            arrayOf<Any?>(dbVariabilisId(luna, dies), score, emoji, verbum)
+            "INSERT OR REPLACE INTO $TBL_VARIABILIS VALUES (?, ?, ?, ?)",
+            arrayOf<Any?>(date, score, emoji, verbum)
         )
     }
 
@@ -106,10 +147,13 @@ class Database(private val c: Fortuna) {
         db.transaction {
             for ([key, luna] in vita) {
                 if (luna.default != null)
-                    insertVariabilis(key, 0, luna.default!!, luna.emoji, luna.verbum)
+                    insertVariabilis(
+                        dbVariabilisId(key, 0),
+                        luna.default!!, luna.emoji, luna.verbum
+                    )
                 for (i in luna.diebus.indices) {
                     if (luna[i] != null) insertVariabilis(
-                        key, i + 1, luna[i]!!,
+                        dbVariabilisId(key, i + 1), luna[i]!!,
                         luna.emojis[i], luna.verba[i]
                     )
                 }
@@ -117,25 +161,37 @@ class Database(private val c: Fortuna) {
         }
     }
 
-    fun deleteVariabilis(luna: String, dies: Int) {
+    fun deleteVariabilis(date: Int) {
         db.execSQL(
-            "DELETE FROM $VARIABILIS WHERE date = ?",
-            arrayOf<Any>(dbVariabilisId(luna, dies))
+            "DELETE FROM $TBL_VARIABILIS WHERE date = ?",
+            arrayOf<Any>(date)
         )
     }
 
     fun deleteVita() {
-        db.execSQL("DELETE FROM $VARIABILIS")
+        db.execSQL("DELETE FROM $TBL_VARIABILIS")
     }
 
-    fun saveVariabilis(luna: String, dies: Int, score: Float?, emoji: String?, verbum: String?) {
+    fun saveVariabilis(date: Int, score: Float?, emoji: String?, verbum: String?) {
         if (score != null)
-            c.db.insertVariabilis(luna, dies, score, emoji, verbum)
+            c.db.insertVariabilis(date, score, emoji, verbum)
         else
-            c.db.deleteVariabilis(luna, dies)
+            c.db.deleteVariabilis(date)
     }
+
+    fun checkVariabilisExists(date: Int): Boolean =
+        db.rawQuery(
+            "SELECT score FROM $TBL_VARIABILIS WHERE date = $date", null
+        ).use { it.count > 0 }
 
     fun areThereAnyVariabiles(): Boolean =
-        db.rawQuery("SELECT COUNT(date) FROM $VARIABILIS", null)
-            .use { it.getLong(0) } > 0
+        db.rawQuery("SELECT date FROM $TBL_VARIABILIS LIMIT 1", null)
+            .use { it.moveToNext() }
+
+    fun dateFromVariabilisId(date: Int): ChronoLocalDate =
+        c.chronology.date(
+            date / 10000,
+            (date / 100) % 100,
+            if (date % 100 > 0) date % 100 else 1
+        )
 }

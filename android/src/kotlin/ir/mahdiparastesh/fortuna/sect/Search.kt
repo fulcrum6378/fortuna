@@ -105,7 +105,7 @@ class SearchAdapter(
         c.m.lastSearchQuery = q.toString()
         c.m.searchResults.clear()
         if (!q.isNullOrBlank())
-            Search(q.trim(), c.c.vita.clone() as Vita) {
+            Search(q.trim(), c.c.db.getVita()) {
                 notifyDataSetChanged()
                 if (c.m.searchResults.isEmpty())
                     Toast.makeText(

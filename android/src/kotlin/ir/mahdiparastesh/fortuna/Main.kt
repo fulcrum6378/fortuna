@@ -66,6 +66,7 @@ import ir.mahdiparastesh.fortuna.sect.StatisticsDialog
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.sect.VariabilisDialog
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
+import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import ir.mahdiparastesh.fortuna.util.NumberUtils.z
@@ -400,7 +401,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
 
             R.id.navSend ->
                 if (c.db.areThereAnyVariabiles())
-                    Vita.dump(c.vita).encodeToByteArray()
+                    c.db.getVita().dumpAndEncode()
                         .also { sendFile(it, R.string.export_file) }
                 else
                     Toast.makeText(
@@ -430,7 +431,7 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
             val bExp = try {
                 c.contentResolver.openFileDescriptor(it.data!!.data!!, "w")?.use { des ->
                     FileOutputStream(des.fileDescriptor).use { fos ->
-                        fos.write(Vita.dump(c.vita).encodeToByteArray())
+                        fos.write(c.db.getVita().dumpAndEncode())
                     }
                 }
                 true
@@ -620,10 +621,12 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
     }
 
     /** Saves data of a day cell in the [Vita]. */
-    fun saveDies(luna: Luna, i: Int, score: Float?, emoji: String?, verbum: String?) {
-        c.db.saveVariabilis(c.luna, i + 1, score, emoji, verbum)
-        luna.set(i, score, emoji, verbum)
-        updateGrid(false)
+    fun saveDies(lunaKey: String, i: Int, score: Float?, emoji: String?, verbum: String?) {
+        c.db.saveVariabilis(dbVariabilisId(lunaKey, i + 1), score, emoji, verbum)
+        if (c.luna == lunaKey) {
+            m.luna.set(i, score, emoji, verbum)
+            updateGrid(false)
+        }
     }
 
     /** Proper implementation of vibration in across different supported APIs */

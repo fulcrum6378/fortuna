@@ -7,6 +7,8 @@ import java.time.chrono.Chronology
 /** Representation of the VITA file type as [HashMap]<String, [Luna]> */
 class Vita : HashMap<String, Luna>() {
 
+    fun dumpAndEncode() = dump(this).encodeToByteArray()
+
     companion object {
         const val MAX_RANGE = 3f
 

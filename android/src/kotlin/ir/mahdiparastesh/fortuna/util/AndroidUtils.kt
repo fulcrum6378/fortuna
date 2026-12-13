@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.os.Build
+import android.text.Editable
 import ir.mahdiparastesh.fortuna.Main
 import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
@@ -31,4 +32,6 @@ object AndroidUtils {
     fun Cursor?.iterate(action: Cursor.() -> Unit) {
         this?.use { cur -> while (cur.moveToNext()) cur.action() }
     }
+
+    fun Editable.toStringOrNull() = if (isBlank()) null else toString()
 }

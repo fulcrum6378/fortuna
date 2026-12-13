@@ -67,13 +67,15 @@ class Dropbox(private val c: Fortuna) {
     @Suppress("BlockingMethodInNonBlockingContext")
     suspend fun backup(): Boolean {
         if (!isAuthenticated()) return false
-        val fis = FileInputStream(c.stored)
+        c.cacheVita()
+        val fis = FileInputStream(c.vitaCache)
         val success = try {
             client()
                 .files()
                 .uploadBuilder("/" + c.getString(R.string.export_file))
                 .withMode(WriteMode.OVERWRITE)
                 .uploadAndFinish(fis)
+            c.sp.edit { putLong(Fortuna.SP_LAST_BACKUP_TIME, System.currentTimeMillis()) }
             true
         } catch (_: DbxException) {  // includes when no network is available
             false

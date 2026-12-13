@@ -22,6 +22,7 @@ import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.data.Luna
 import ir.mahdiparastesh.fortuna.sect.ChronometerDialog
 import ir.mahdiparastesh.fortuna.util.Emojis
+import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
 import ir.mahdiparastesh.fortuna.util.NumberUtils.write
 import ir.mahdiparastesh.fortuna.util.Numerals
@@ -279,8 +280,8 @@ class Server : Service() {
 
                 val date = c.chronology.date(year, month, 1)
                 val len = date.lengthOfMonth()
-                val lunaKey = date.toKey()
-                val luna = if (lunaKey in c.vita) c.vita[lunaKey] else null
+                var luna: Luna? = c.db.getLuna(date.toKey())
+                if (luna!!.isEmpty()) luna = null
 
                 val chronometry = List(len) {
                     JSONObject.quote(
@@ -321,8 +322,8 @@ class Server : Service() {
                 val date = c.chronology.date(
                     year, month, if (day > 0) day else 1
                 )
-                val lunaKey = date.toKey()
-                val luna = if (lunaKey in c.vita) c.vita[lunaKey] else null
+                var luna: Luna? = c.db.getLuna(date.toKey())
+                if (luna!!.isEmpty()) luna = null
 
                 val score = if (day > 0) luna?.diebus[day - 1] else luna?.default
                 val emoji = if (day > 0) luna?.emojis[day - 1] else luna?.emoji
@@ -355,15 +356,12 @@ class Server : Service() {
                 val date = c.chronology.date(
                     year, month, if (day > 0) day else 1
                 )
-                val len = date.lengthOfMonth()
                 val lunaKey = date.toKey()
-                if (lunaKey !in c.vita) c.vita[lunaKey] =
-                    Luna(len, null, null, null)
 
                 // alter Luna
-                c.db.saveVariabilis(lunaKey, day - 1, score, emoji, verbum)
+                c.db.saveVariabilis(dbVariabilisId(lunaKey, day - 1), score, emoji, verbum)
 
-                // update our UI here TODO
+                // update our UI here
                 if (c.luna == lunaKey)
                     Main.handler?.obtainMessage(Main.HANDLE_VITA_DAY_CHANGED, day == 0)
                         ?.sendToTarget()
@@ -384,16 +382,11 @@ class Server : Service() {
                     year, month, if (day > 0) day else 1
                 )
                 val lunaKey = date.toKey()
-                val luna = if (lunaKey in c.vita) c.vita[lunaKey] else null
+                c.db.deleteVariabilis(dbVariabilisId(lunaKey, day))
 
-                if (luna != null) {
-                    luna.set(day - 1, null, null, null)
-                    c.vita.save()
-
-                    if (c.luna == lunaKey)
-                        Main.handler?.obtainMessage(Main.HANDLE_VITA_DAY_CHANGED, day == 0)
-                            ?.sendToTarget()
-                }
+                if (c.luna == lunaKey)
+                    Main.handler?.obtainMessage(Main.HANDLE_VITA_DAY_CHANGED, day == 0)
+                        ?.sendToTarget()
 
                 newFixedLengthResponse(
                     Response.Status.OK,

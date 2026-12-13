@@ -6,9 +6,10 @@ import android.content.res.Configuration
 import ir.mahdiparastesh.chrono.IranianChronology
 import ir.mahdiparastesh.fortuna.ctrl.Database
 import ir.mahdiparastesh.fortuna.data.Luna
-import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
+import java.io.File
+import java.io.FileOutputStream
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -20,9 +21,6 @@ import java.time.temporal.ChronoField
 
 class Fortuna : Application() {
 
-    /** Main [Vita] object used across a Fortuna application */
-    lateinit var vita: Vita
-
     /** Default calendar type used across a Fortuna application */
     @Suppress("KotlinConstantConditions")
     val chronology: Chronology = when (BuildConfig.FLAVOR) {
@@ -30,6 +28,9 @@ class Fortuna : Application() {
         "gregorian" -> IsoChronology.INSTANCE
         else -> throw IllegalStateException("Unknown chronology type!")
     }
+
+    /** The main database used by this app, created lazily and never closed */
+    val db: Database by lazy { Database(this) }
 
     /** A calendar used for navigating at main pages */
     lateinit var date: ChronoLocalDate
@@ -46,7 +47,8 @@ class Fortuna : Application() {
     /** Main settings of this application (<code>settings.xml</code>) */
     val sp: SharedPreferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
 
-    val db: Database by lazy { Database(this) }
+    /** A Vita file exported as cache for backup */
+    val vitaCache: File by lazy { File(cacheDir, getString(R.string.export_file)) }
 
 
     override fun onCreate() {
@@ -130,6 +132,11 @@ class Fortuna : Application() {
         }
     )
 
+    /** Exports a Vita file in the cache directory for any purpose. */
+    fun cacheVita() {
+        FileOutputStream(vitaCache).use { it.write(db.getVita().dumpAndEncode()) }
+    }
+
 
     companion object {
         const val VITA_MIME_TYPE = "application/octet-stream"
@@ -144,5 +151,6 @@ class Fortuna : Application() {
         const val SP_VARIABILIS_VERBUM = "variabilis_verbum"
         const val SP_SEARCH_INCLUSIVE = "search_inclusive"
         const val SP_DROPBOX_CREDENTIAL = "dropbox_credential"
+        const val SP_LAST_BACKUP_TIME = "last_backup_time"
     }
 }

@@ -24,11 +24,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.ctrl.Sexbook
-import ir.mahdiparastesh.fortuna.data.Luna
+import ir.mahdiparastesh.fortuna.data.Dies
 import ir.mahdiparastesh.fortuna.databinding.VariabilisDialogBinding
+import ir.mahdiparastesh.fortuna.util.AndroidUtils.toStringOrNull
 import ir.mahdiparastesh.fortuna.util.BaseDialogue
 import ir.mahdiparastesh.fortuna.util.Emojis
 import ir.mahdiparastesh.fortuna.util.LimitedToastAlert
+import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toVariabilis
@@ -51,7 +53,9 @@ class VariabilisDialog : BaseDialogue() {
             spl[0].toInt(), spl[1].toInt(), if (i != -1) i + 1 else 1
         )
     }
-    private val luna: Luna by lazy { c.c.db.getLuna(lunaKey) }
+    private val variabilis: Dies by lazy {
+        c.c.db.getVariabilis(dbVariabilisId(lunaKey, i + 1))
+    }
     private val b: VariabilisDialogBinding by lazy { VariabilisDialogBinding.inflate(c.layoutInflater) }
 
     companion object {
@@ -102,9 +106,7 @@ class VariabilisDialog : BaseDialogue() {
         b.picker.apply {
             maxValue = 12
             minValue = 0
-            value = variabilisScore
-                ?: (if (i != -1) luna[i]?.toVariabilis() else null)
-                        ?: luna.default?.toVariabilis() ?: 6
+            value = variabilisScore ?: variabilis.score()?.toVariabilis() ?: 6
             wrapSelectorWheel = false
             setFormatter { it.toScore().displayScore(false) }
             textColor = c.color(android.R.attr.textColor)
@@ -119,8 +121,8 @@ class VariabilisDialog : BaseDialogue() {
 
         // emojis
         b.emoji.apply {
-            setText(variabilisEmoji ?: (if (i != -1) luna.emojis[i] else luna.emoji))
-            if (text.isEmpty()) luna.emoji?.also { hint = it }
+            setText(variabilisEmoji ?: variabilis.emoji)
+            if (text.isEmpty()) variabilis.defaultEmoji?.also { hint = it }
             filters = arrayOf(EmojiFilter(this@apply))
             if (variabilisEmoji != null) isCancelable = false
             addTextChangedListener {
@@ -131,7 +133,7 @@ class VariabilisDialog : BaseDialogue() {
 
         // descriptions
         b.verbum.apply {
-            setText(variabilisVerbum ?: (if (i != -1) luna.verba[i] else luna.verbum))
+            setText(variabilisVerbum ?: variabilis.verbum)
             if (variabilisVerbum != null) isCancelable = false
             addTextChangedListener {
                 c.c.sp.edit { putString(Fortuna.SP_VARIABILIS_VERBUM, it.toString()) }
@@ -164,8 +166,8 @@ class VariabilisDialog : BaseDialogue() {
             setNegativeButton(R.string.cancel) { _, _ -> }
             setPositiveButton(R.string.save) { _, _ ->
                 c.saveDies(
-                    luna, i, b.picker.value.toScore(),
-                    b.emoji.text.toString(), b.verbum.text.toString()
+                    lunaKey, i, b.picker.value.toScore(),
+                    b.emoji.text.toStringOrNull(), b.verbum.text.toStringOrNull()
                 )
                 c.shake()
             }
@@ -177,7 +179,7 @@ class VariabilisDialog : BaseDialogue() {
                     c.c.todayDate.until(date, ChronoUnit.DAYS) < -7
             val isFuture = date.isAfter(c.c.todayDate) &&
                     c.c.todayDate.until(date, ChronoUnit.DAYS) >= 1
-            if ((isPast && luna.diebus[i] != null) || isFuture) {
+            if ((isPast && variabilis.score != null) || isFuture) {
                 b.picker.isEnabled = false
                 b.picker.alpha = 0.4f
                 b.lock.isVisible = true
@@ -211,7 +213,7 @@ class VariabilisDialog : BaseDialogue() {
             setBackgroundColor(0x22F44336)
             setOnClickListener(LimitedToastAlert(c, R.string.holdLonger))
             setOnLongClickListener {
-                c.saveDies(luna, i, null, null, null)
+                c.saveDies(lunaKey, i, null, null, null)
                 c.shake()
                 dialogue.dismiss(); true
             }

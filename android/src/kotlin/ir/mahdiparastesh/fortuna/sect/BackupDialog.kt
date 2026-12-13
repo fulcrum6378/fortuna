@@ -11,6 +11,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
+import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
 import ir.mahdiparastesh.fortuna.data.Vita
@@ -47,14 +48,13 @@ class BackupDialog : BaseDialogue() {
 
         b.updateStatus()
         b.backup.setOnClickListener {
-            c.c.backupVita()
-            b.updateStatus()
-
             if (c.dropbox!!.isAuthenticated()) CoroutineScope(Dispatchers.IO).launch {
                 val res = c.dropbox!!.backup()
                 withContext(Dispatchers.Main) {
+                    b.updateStatus()
                     Toast.makeText(
-                        c, if (res) R.string.dropboxSuccess else R.string.dropboxFailure,
+                        c, if (res) R.string.dropboxSuccess
+                        else R.string.dropboxFailure,
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -67,8 +67,10 @@ class BackupDialog : BaseDialogue() {
                     c.resources.getString(R.string.backupRestoreSure, lastBackup())
                 )
                 setPositiveButton(R.string.yes) { _, _ ->
-                    c.c.vita = Vita(c.c, file = c.c.backup)
-                        .also { vita -> vita.save() }
+                    c.c.db.insertVita(
+                        Vita.load(FileInputStream(c.c.vitaCache).use { it.readBytes() }
+                            .toString(Charsets.UTF_8), c.c.chronology)
+                    )
                     c.updateGrid()
                     Toast.makeText(c, R.string.done, Toast.LENGTH_LONG).show()
                 }
@@ -76,11 +78,12 @@ class BackupDialog : BaseDialogue() {
             }.show()
         }
         b.export.setOnClickListener {
-            if (!c.c.backup.exists()) return@setOnClickListener
+            /*if (!c.c.vitaCache.exists()) return@setOnClickListener
             c.sendFile(
-                FileInputStream(c.c.backup).use { it.readBytes() },
+                FileInputStream(c.c.vitaCache).use { it.readBytes() },
                 R.string.backup_file
-            )
+            )*/
+            c.sendFile(c.c.db.getVita().dumpAndEncode(), R.string.backup_file)
         }
 
         if (c.dropbox == null) c.dropbox = Dropbox(c.c)
@@ -109,8 +112,9 @@ class BackupDialog : BaseDialogue() {
 
     /** @return the human-readable modification date of the backup. */
     private fun lastBackup(): String {
-        if (!c.c.backup.exists()) return getString(R.string.never)
-        val dt = c.c.dateTimeFromTimestamp(c.c.backup.lastModified())
+        val time = c.c.sp.getLong(Fortuna.SP_LAST_BACKUP_TIME, -1L)
+        if (time == -1L) return getString(R.string.never)
+        val dt = c.c.dateTimeFromTimestamp(time)
         val d = dt.first
         val t = dt.second
         return "${z(d[ChronoField.YEAR], 4)}.${z(d[ChronoField.MONTH_OF_YEAR])}." +
@@ -122,7 +126,7 @@ class BackupDialog : BaseDialogue() {
     private fun BackupDialogBinding.updateStatus() {
         status.text = getString(
             R.string.backupStatus, lastBackup(),
-            AndroidUtils.showBytes(c, c.c.backup.length())
+            AndroidUtils.showBytes(c, c.c.vitaCache.length())
         )
     }
 

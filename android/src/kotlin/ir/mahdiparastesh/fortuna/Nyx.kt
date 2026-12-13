@@ -15,18 +15,16 @@ import android.content.pm.PackageManager
 import android.os.Build
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
 import ir.mahdiparastesh.fortuna.ctrl.Sexbook
-import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
 import ir.mahdiparastesh.fortuna.util.NumberUtils
-import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
+import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.chrono.ChronoLocalDate
-import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
 
 /** Awakens every night at 12 AM and performs various actions. */
@@ -89,9 +87,7 @@ class Nyx : BroadcastReceiver() {
             == PackageManager.PERMISSION_GRANTED
         ) {
             val date = c.chronology.dateNow().minus(1, ChronoUnit.DAYS)
-            val score = Vita(c).getOrDefault(date.toKey(), null)
-                ?.get(date[ChronoField.DAY_OF_MONTH] - 1)
-            if (score == null) howWasYourDay(c, date)
+            if (!c.db.checkVariabilisExists(dbVariabilisId(date))) howWasYourDay(c, date)
         }
 
         // backup

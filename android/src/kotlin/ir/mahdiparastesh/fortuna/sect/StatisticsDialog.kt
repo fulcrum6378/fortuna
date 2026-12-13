@@ -41,7 +41,7 @@ class StatisticsDialog : BaseDialogue() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val scores = arrayListOf<Float>()
         val keyMeanMap = hashMapOf<String, Float>()
-        for ([key, luna] in c.c.vita) {
+        for ([key, luna] in c.c.db.getVita()) {
             val lunaScores = arrayListOf<Float>()
             val cal = c.c.lunaToDate(key)
             val maxima = c.c.maximaForStats(cal, key) ?: continue

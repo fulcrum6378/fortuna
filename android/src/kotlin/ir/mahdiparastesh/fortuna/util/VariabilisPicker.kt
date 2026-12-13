@@ -9,7 +9,7 @@ import android.widget.NumberPicker
 import ir.mahdiparastesh.fortuna.R
 
 /**
- * An improved version of [NumberPicker] with a customised font
+ * An improved version of [NumberPicker] with a customized font
  *
  * When I tried to make it a nested class of VariabilisDialog, the XML parser raised a stupid error!
  */
