@@ -38,7 +38,6 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.forEachIndexed
 import androidx.core.view.get
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.FragmentActivity
@@ -65,7 +64,6 @@ import ir.mahdiparastesh.fortuna.sect.SearchDialog
 import ir.mahdiparastesh.fortuna.sect.StatisticsDialog
 import ir.mahdiparastesh.fortuna.sect.TodayWidget
 import ir.mahdiparastesh.fortuna.sect.VariabilisDialog
-import ir.mahdiparastesh.fortuna.util.AndroidUtils
 import ir.mahdiparastesh.fortuna.util.NumberUtils.dbVariabilisId
 import ir.mahdiparastesh.fortuna.util.NumberUtils.displayScore
 import ir.mahdiparastesh.fortuna.util.NumberUtils.toKey
@@ -535,12 +533,9 @@ class Main : FragmentActivity(), NavigationView.OnNavigationItemSelectedListener
         else b.grid.invalidateViews()
 
         b.defVar.text = m.luna.default.displayScore(true)
-        val scores = m.luna.collectScores(m.maximumStats ?: 0)
-        val mean = m.luna.mean(0, scores)
-        b.lunaMean.text = "∑ : " + m.luna.sum(0, scores) +
-                " - x̄: " + String.format(Locale.UK, "%.1f", mean)
-        b.lunaSize.text = AndroidUtils.showBytes(this@Main, m.luna.size)
-        b.lunaSize.isInvisible = m.luna.size == 0L
+        val mean = m.luna.mean(m.maximumStats ?: 0)
+        b.lunaLeftDetail.text = "Mean: " + String.format(Locale.UK, "%.2f", mean)
+        b.lunaRightDetail.text = "Mode: ${m.luna.mode()}"
         b.verbumIcon.isVisible = m.luna.verbum?.isNotBlank() == true
         b.emoji.text = m.luna.emoji
         b.emoji.isVisible = m.luna.emoji?.isNotBlank() == true

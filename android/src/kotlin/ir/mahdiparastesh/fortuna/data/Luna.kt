@@ -11,7 +11,6 @@ class Luna(
     var default: Float? = null,
     var emoji: String? = null,
     var verbum: String? = null,
-    var size: Long = 0L,
 ) {
     val diebus: Array<Float?> = Array(length) { null }
     val emojis: Array<String?> = Array(length) { null }
@@ -49,5 +48,16 @@ class Luna(
     fun mean(maxDays: Int, scores: ArrayList<Float>? = collectScores(maxDays)): Float {
         if (scores == null) return 0f
         return if (scores.isEmpty()) 0f else scores.sum() / scores.size
+    }
+
+    fun mode(): Float {
+        val scoreStats = hashMapOf<Float, Int>()
+        for (score in diebus) if (score != null) {
+            if (score !in scoreStats)
+                scoreStats[score] = 1
+            else
+                scoreStats[score] = scoreStats[score]!! + 1
+        }
+        return scoreStats.toSortedMap { _, v -> v.toInt() }.toList()[0].first
     }
 }

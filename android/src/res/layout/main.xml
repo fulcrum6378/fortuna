@@ -153,7 +153,7 @@
                     app:layout_constraintStart_toEndOf="@id/defVar" />
 
                 <TextView
-                    android:id="@+id/lunaMean"
+                    android:id="@+id/lunaLeftDetail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -162,7 +162,7 @@
                     app:layout_constraintStart_toStartOf="parent" />
 
                 <TextView
-                    android:id="@+id/lunaSize"
+                    android:id="@+id/lunaRightDetail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="16dp"

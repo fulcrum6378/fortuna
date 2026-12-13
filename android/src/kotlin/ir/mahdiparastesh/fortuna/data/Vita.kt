@@ -32,7 +32,6 @@ class Vita : HashMap<String, Luna>() {
                         s.getOrNull(1)?.toFloat(),
                         sn.getOrNull(1)?.ifBlank { null },
                         sn.getOrNull(2)?.loadVitaText(),
-                        ln.length + 1L
                     )
                     dies = 0
                 } else {
@@ -46,7 +45,6 @@ class Vita : HashMap<String, Luna>() {
                         diebus[dies] = (s.getOrNull(1) ?: s[0]).toFloat()
                         emojis[dies] = sn.getOrNull(1)?.ifBlank { null }
                         verba[dies] = sn.getOrNull(2)?.loadVitaText()
-                        size += ln.length + 1L
                     }
                     dies++
                 }
