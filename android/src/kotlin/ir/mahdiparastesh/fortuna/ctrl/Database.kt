@@ -18,9 +18,9 @@ import java.io.FileInputStream
 import java.time.chrono.ChronoLocalDate
 
 /**
- * Manages a SQLite database.
+ * Controls the primary SQLite database of Fortuna.
  *
- * SQLite databases are not required to be closed.
+ * Note: SQLite databases are not required to be closed.
  */
 class Database(private val c: Fortuna) {
 

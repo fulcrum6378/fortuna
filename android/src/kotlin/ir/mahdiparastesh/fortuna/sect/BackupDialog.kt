@@ -14,7 +14,6 @@ import com.google.android.material.shape.ShapeAppearanceModel
 import ir.mahdiparastesh.fortuna.Fortuna
 import ir.mahdiparastesh.fortuna.R
 import ir.mahdiparastesh.fortuna.ctrl.Dropbox
-import ir.mahdiparastesh.fortuna.data.Vita
 import ir.mahdiparastesh.fortuna.databinding.BackupDialogBinding
 import ir.mahdiparastesh.fortuna.util.AndroidUtils
 import ir.mahdiparastesh.fortuna.util.BaseDialogue
@@ -24,19 +23,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.FileInputStream
 import java.time.temporal.ChronoField
 
-/**
- * A dialog box which shows statuses of the automatic daily backed-up file
- * and lets the user control it with 3 primary action buttons:
- *
- * - Backup: manually backs up the data.
- * - Restore: overwrites the backup file on the main file.
- * - Export: exports the backup file.
- *
- * Plus a switch button for enabling/disabling automatic [Dropbox] backups
- */
 class BackupDialog : BaseDialogue() {
 
     companion object {
@@ -60,35 +48,10 @@ class BackupDialog : BaseDialogue() {
                 }
             }
         }
-        b.restore.setOnClickListener {
-            MaterialAlertDialogBuilder(c).apply {
-                setTitle(R.string.restore)
-                setMessage(
-                    c.resources.getString(R.string.backupRestoreSure, lastBackup())
-                )
-                setPositiveButton(R.string.yes) { _, _ ->
-                    c.c.db.insertVita(
-                        Vita.load(FileInputStream(c.c.vitaCache).use { it.readBytes() }
-                            .toString(Charsets.UTF_8), c.c.chronology)
-                    )
-                    c.updateGrid()
-                    Toast.makeText(c, R.string.done, Toast.LENGTH_LONG).show()
-                }
-                setNegativeButton(R.string.no, null)
-            }.show()
-        }
-        b.export.setOnClickListener {
-            /*if (!c.c.vitaCache.exists()) return@setOnClickListener
-            c.sendFile(
-                FileInputStream(c.c.vitaCache).use { it.readBytes() },
-                R.string.backup_file
-            )*/
-            c.sendFile(c.c.db.getVita().dumpAndEncode(), R.string.backup_file)
-        }
 
         if (c.dropbox == null) c.dropbox = Dropbox(c.c)
         b.updateDropbox()
-        b.dropbox.background = RippleDrawable(
+        /*b.dropbox.background = RippleDrawable(
             ColorStateList.valueOf(
                 c.color(com.google.android.material.R.attr.colorPrimaryVariant)
             ), null, MaterialShapeDrawable(
@@ -98,7 +61,7 @@ class BackupDialog : BaseDialogue() {
                     setBottomRightCorner(CornerFamily.CUT, dim)
                 }.build()
             )
-        )
+        )*/
 
         return MaterialAlertDialogBuilder(c).apply {
             setIcon(R.drawable.backup)

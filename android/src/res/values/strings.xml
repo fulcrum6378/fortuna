@@ -118,17 +118,11 @@
 
     <!-- backup -->
     <string name="backupDesc">
-        Your data is automatically backed up every night in a separate file in your own device
-        and also another copy on the cloud (if you enable it).
+        Your data is automatically backed up every night in your Dropbox account.
     </string>
     <string name="backupStatus">Last time at %1$s\nFile size: %2$s</string>
-    <string name="backupRestoreSure">
-        Are you sure you want to replace the current data with the earlier backed-up one at %s ?
-    </string>
     <string name="never">\"never\"</string>
     <string name="backup">Backup</string>
-    <string name="restore">Restore</string>
-    <string name="export">Export</string>
     <string-array name="bytes" translatable="false">
         <item>%d B</item>
         <item>%d KB</item>
