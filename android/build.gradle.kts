@@ -13,7 +13,7 @@ android {
         minSdk = 30
         targetSdk = 37
         versionCode = 15
-        versionName = "17.6.0"
+        versionName = "17.6.4"
     }
 
     flavorDimensions += "calendar"

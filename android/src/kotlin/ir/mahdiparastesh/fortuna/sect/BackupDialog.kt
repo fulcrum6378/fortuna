@@ -3,7 +3,11 @@ package ir.mahdiparastesh.fortuna.sect
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.res.ColorStateList
+import android.graphics.Paint
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RectShape
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -51,17 +55,17 @@ class BackupDialog : BaseDialogue() {
 
         if (c.dropbox == null) c.dropbox = Dropbox(c.c)
         b.updateDropbox()
-        /*b.dropbox.background = RippleDrawable(
-            ColorStateList.valueOf(
-                c.color(com.google.android.material.R.attr.colorPrimaryVariant)
-            ), null, MaterialShapeDrawable(
-                ShapeAppearanceModel.Builder().apply {
-                    val dim = resources.getDimension(R.dimen.mediumCornerSize)
-                    setBottomLeftCorner(CornerFamily.CUT, dim)
-                    setBottomRightCorner(CornerFamily.CUT, dim)
-                }.build()
-            )
-        )*/
+        val buttonCornerSize = resources.getDimension(R.dimen.mediumCornerSize)
+        b.backup.background = createButtonDrawable(
+            ShapeAppearanceModel.Builder()
+                .setBottomLeftCorner(CornerFamily.CUT, buttonCornerSize)
+                .build()
+        )
+        b.dropbox.background = createButtonDrawable(
+            ShapeAppearanceModel.Builder()
+                .setBottomRightCorner(CornerFamily.CUT, buttonCornerSize)
+                .build()
+        )
 
         return MaterialAlertDialogBuilder(c).apply {
             setIcon(R.drawable.backup)
@@ -118,4 +122,21 @@ class BackupDialog : BaseDialogue() {
             }
         )
     }
+
+    private fun createButtonDrawable(shapeAppearanceModel: ShapeAppearanceModel) = LayerDrawable(
+        arrayOf(
+            RippleDrawable(
+                ColorStateList.valueOf(
+                    c.color(com.google.android.material.R.attr.colorPrimaryVariant)
+                ), null, MaterialShapeDrawable(shapeAppearanceModel)
+            ),
+            ShapeDrawable(RectShape()).apply {
+                paint.style = Paint.Style.STROKE
+                paint.color = resources.getColor(R.color.backupButtonStroke, c.theme)
+                paint.strokeWidth = resources.getDimension(R.dimen.backupButtonStrokeWidth)
+                // I could not apply the mask above on this stroke so it appear where it should not
+                // but is hardly visible.
+            },
+        )
+    )
 }

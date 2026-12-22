@@ -59,6 +59,6 @@ class Luna(
             else
                 scoreRepetitions[score] = scoreRepetitions[score]!! + 1
         }
-        return scoreRepetitions.toSortedMap { _, v -> v.toInt() }.toList()[0].first
+        return scoreRepetitions.toSortedMap { _, v -> v.toInt() }.toList().getOrNull(0)?.first
     }
 }

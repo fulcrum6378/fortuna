@@ -13,4 +13,5 @@
     <dimen name="statGridMaxHeight">600dp</dimen>
     <dimen name="statCellHeight">20dp</dimen>
     <dimen name="backupTextsPadH">25dp</dimen>
+    <dimen name="backupButtonStrokeWidth">0.5dp</dimen>
 </resources>
